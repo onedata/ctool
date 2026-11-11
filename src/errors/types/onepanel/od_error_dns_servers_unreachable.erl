@@ -50,7 +50,8 @@ to_json(?ERR_DNS_SERVERS_UNREACHABLE(ErrorCtx, Servers)) ->
         <<"description">> => od_error:format_description(
             "Could not query any of the DNS servers ~ts.",
             [ServersPrint]
-        )
+        ),
+        <<"hint">> => <<"Retry the request later.">>
     }.
 
 

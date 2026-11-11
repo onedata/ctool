@@ -211,7 +211,10 @@ http_code_and_errno_test_() ->
         {?ERR_NO_CONNECTION_TO_NEW_NODE(<<"onepanel@example.com">>), ?HTTP_503_SERVICE_UNAVAILABLE, ?EAGAIN},
         {?ERR_NO_SERVICE_NODES(op_worker), ?HTTP_409_CONFLICT, ?EPERM},
         {?ERR_NODE_ALREADY_IN_CLUSTER(<<"onepanel@example.com">>), ?HTTP_409_CONFLICT, ?EPERM},
-        {?ERR_NODE_NOT_COMPATIBLE(<<"onepanel@example.com">>, ?ONEPROVIDER), ?HTTP_409_CONFLICT, ?EPERM}
+        {?ERR_NODE_NOT_COMPATIBLE(<<"onepanel@example.com">>, ?ONEPROVIDER), ?HTTP_409_CONFLICT, ?EPERM},
+
+        % connection
+        {?ERR_NO_CONNECTION_TO_CLUSTER_NODE(<<"panel@node">>), ?HTTP_503_SERVICE_UNAVAILABLE, ?EAGAIN}
     ]).
 
 

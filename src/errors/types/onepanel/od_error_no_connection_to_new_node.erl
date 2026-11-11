@@ -42,7 +42,8 @@ to_json(?ERR_NO_CONNECTION_TO_NEW_NODE(ErrorCtx, Hostname)) ->
         <<"description">> => od_error:format_description(
             "Could not connect to the node \"~ts\" to add it to the cluster.",
             [Hostname]
-        )
+        ),
+        <<"hint">> => <<"Retry the request later.">>
     }.
 
 

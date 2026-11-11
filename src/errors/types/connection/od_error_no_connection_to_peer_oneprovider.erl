@@ -41,9 +41,10 @@ to_json(?ERR_NO_CONNECTION_TO_PEER_ONEPROVIDER(ErrorCtx, ProviderId, ProviderDom
             <<"providerDomain">> => ProviderDomain
         },
         <<"description">> => od_error:format_description(
-            "Operation failed because the service could not connect  to its peer Oneprovider service (id: \"~ts\", url: \"https://~ts\").",
+            "Could not connect to the peer Oneprovider \"~ts\" at \"https://~ts\".",
             [ProviderId, ProviderDomain]
-        )
+        ),
+        <<"hint">> => <<"Retry the request later.">>
     }.
 
 
