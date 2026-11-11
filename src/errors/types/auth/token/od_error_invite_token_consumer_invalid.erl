@@ -43,7 +43,7 @@ to_json(?ERR_INVITE_TOKEN_CONSUMER_INVALID(ErrorCtx, Consumer)) ->
             <<"consumer">> => ConsumerJson
         },
         <<"description">> => od_error:format_description(
-            "The consumer \"~ts\" is invalid for this type of invite token.",
+            "The consumer \"~ts\" cannot use an invite token of this type.",
             [ConsumerPrint]
         )
     }.
@@ -62,11 +62,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_INVITE_TOKEN_CONSUMER_INVALID_ID}) ->
     ?ERR_INVITE_TOKEN_CONSUMER_INVALID(ErrorCtx, Consumer).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_403_FORBIDDEN.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_403_FORBIDDEN.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    {true, ?EINVAL}.
+    {true, ?EACCES}.

@@ -36,7 +36,8 @@ to_json(?ERR_BAD_TOKEN(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_BAD_TOKEN_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Provided token could not be decoded by the server. Make sure there are no missing or superfluous characters in the token string.">>
+        <<"description">> => <<"The token cannot be decoded.">>,
+        <<"hint">> => <<"Check that the token has no missing or extra characters.">>
     }.
 
 

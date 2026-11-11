@@ -43,7 +43,7 @@ to_json(?ERR_TOKEN_CAVEAT_UNVERIFIED(ErrorCtx, Caveat)) ->
             <<"caveat">> => CaveatJson
         },
         <<"description">> => od_error:format_description(
-            "Provided token is not valid: ~ts.",
+            "The token is not valid: ~ts.",
             [CaveatPrint]
         )
     }.

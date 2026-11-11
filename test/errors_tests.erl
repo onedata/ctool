@@ -227,7 +227,17 @@ http_code_and_errno_test_() ->
             <<"TS1">>, <<"M1">>,
             #metric_config{resolution = 60, retention = 5, aggregator = max},
             #metric_config{resolution = 3600, retention = 24, aggregator = sum}
-        ), ?HTTP_409_CONFLICT, ?EEXIST}
+        ), ?HTTP_409_CONFLICT, ?EEXIST},
+
+        % auth
+        {?ERR_BAD_BASIC_CREDENTIALS, ?HTTP_401_UNAUTHORIZED, ?EACCES},
+        {?ERR_BAD_IDP_ACCESS_TOKEN(keycloak), ?HTTP_401_UNAUTHORIZED, ?EACCES},
+        {?ERR_TOKEN_SERVICE_FORBIDDEN(?SERVICE(?OP_PANEL, <<"kjasif2387rg7adc09jf8a0sdfg97a">>)), ?HTTP_403_FORBIDDEN, ?EACCES},
+        {?ERR_USER_BLOCKED, ?HTTP_403_FORBIDDEN, ?EACCES},
+        {?ERR_INVITE_TOKEN_CONSUMER_INVALID(?SUB(nobody)), ?HTTP_403_FORBIDDEN, ?EACCES},
+        {?ERR_INVITE_TOKEN_SUBJECT_NOT_AUTHORIZED, ?HTTP_403_FORBIDDEN, ?EACCES},
+        {?ERR_INVITE_TOKEN_TARGET_ID_INVALID(<<"123456">>), ?HTTP_404_NOT_FOUND, ?ENOENT},
+        {?ERR_INVITE_TOKEN_USAGE_LIMIT_REACHED, ?HTTP_409_CONFLICT, ?ENOSPC}
     ]).
 
 

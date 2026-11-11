@@ -36,7 +36,7 @@ to_json(?ERR_INVITE_TOKEN_SUBJECT_NOT_AUTHORIZED(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_INVITE_TOKEN_SUBJECT_NOT_AUTHORIZED_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"The token subject (creator) is not (or no longer) authorized to issue such invitations.">>
+        <<"description">> => <<"The creator of the invite token is not authorized to issue such invitations.">>
     }.
 
 
@@ -47,11 +47,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_INVITE_TOKEN_SUBJECT_NOT_AUTHORIZED_I
     ?ERR_INVITE_TOKEN_SUBJECT_NOT_AUTHORIZED(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_403_FORBIDDEN.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_403_FORBIDDEN.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    {true, ?EINVAL}.
+    {true, ?EACCES}.

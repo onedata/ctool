@@ -43,7 +43,7 @@ to_json(?ERR_BAD_CONSUMER_TOKEN(ErrorCtx, TokenError)) ->
             <<"tokenError">> => TokenErrorJson
         },
         <<"description">> => od_error:format_description(
-            "Provided consumer token is not valid: ~ts",
+            "The consumer token is not valid: ~ts",
             [TokenErrorPrint]
         )
     }.

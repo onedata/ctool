@@ -40,7 +40,7 @@ to_json(?ERR_TOKEN_CAVEAT_UNKNOWN(ErrorCtx, Caveat)) ->
             <<"caveat">> => Caveat
         },
         <<"description">> => od_error:format_description(
-            "Unknown caveat: \"~ts\".",
+            "The token has an unrecognized caveat \"~ts\".",
             [Caveat]
         )
     }.

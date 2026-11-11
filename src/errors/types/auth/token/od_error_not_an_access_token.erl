@@ -43,7 +43,7 @@ to_json(?ERR_NOT_AN_ACCESS_TOKEN(ErrorCtx, Received)) ->
             <<"received">> => ReceivedJson
         },
         <<"description">> => od_error:format_description(
-            "Expected an access token, but received a(n) ~ts.",
+            "The token is an ~ts, not an access token.",
             [ReceivedPrint]
         )
     }.

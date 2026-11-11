@@ -36,7 +36,7 @@ to_json(?ERR_TOKEN_SUBJECT_INVALID(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_TOKEN_SUBJECT_INVALID_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"The token subject (creator) is invalid (does not exist or is different than expected).">>
+        <<"description">> => <<"The subject of the token does not exist or is not the expected one.">>
     }.
 
 

@@ -36,7 +36,7 @@ to_json(?ERR_TOKEN_REVOKED(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_TOKEN_REVOKED_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Provided token has been revoked by the token subject (creator).">>
+        <<"description">> => <<"The token has been revoked.">>
     }.
 
 
