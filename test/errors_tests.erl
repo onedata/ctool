@@ -1,6 +1,6 @@
 %%%-------------------------------------------------------------------
 %%% @author Lukasz Opiola
-%%% @copyright (C) 2019-2024 ACK CYFRONET AGH
+%%% @copyright (C) 2019-2024 Onedata (onedata.org)
 %%% This software is released under the MIT license
 %%% cited in 'LICENSE.txt'.
 %%% @end
@@ -21,6 +21,7 @@
 -include("errors.hrl").
 -include("deprecated_errors.hrl").
 -include("aai/aai.hrl").
+-include("http/codes.hrl").
 
 -record(testcase, {
     error :: errors:error(),
@@ -143,14 +144,70 @@ http_code_test_() ->
             ?assert(Code >= 400),
             ?assert(Code =< 503),
 
-            case DeprecatedError of
-                undefined ->
+            case {Error, DeprecatedError} of
+                {_, undefined} ->
+                    ok;
+                {?ERR_POSIX(_), _} ->
+                    % deprecated_errors gives 400 to every POSIX error; see posix_http_code_test_/0
                     ok;
                 _ ->
                     ?assertEqual(deprecated_errors:to_http_code(DeprecatedError), Code)
             end
         end}
     end, testcases()).
+
+
+posix_http_code_test_() ->
+    lists:map(fun({Errno, ExpCode}) ->
+        {atom_to_binary(Errno), ?_assertEqual(ExpCode, errors:to_http_code(?ERR_POSIX(Errno)))}
+    end, [
+        {?ENOENT, ?HTTP_404_NOT_FOUND},
+
+        {?EACCES, ?HTTP_403_FORBIDDEN},
+        {?EPERM, ?HTTP_403_FORBIDDEN},
+        {?EROFS, ?HTTP_403_FORBIDDEN},
+
+        {?EEXIST, ?HTTP_409_CONFLICT},
+        {?ENOTEMPTY, ?HTTP_409_CONFLICT},
+        {?EBUSY, ?HTTP_409_CONFLICT},
+        {?EINPROGRESS, ?HTTP_409_CONFLICT},
+        {?ENOSPC, ?HTTP_409_CONFLICT},
+        {?EDQUOT, ?HTTP_409_CONFLICT},
+        {?ECANCELED, ?HTTP_409_CONFLICT},
+        {?ENOTSUP, ?HTTP_409_CONFLICT},
+        {?EOPNOTSUPP, ?HTTP_409_CONFLICT},
+        {?ENOSYS, ?HTTP_409_CONFLICT},
+
+        {?EAGAIN, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?EWOULDBLOCK, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ETIMEDOUT, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ENETUNREACH, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ENETDOWN, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?EHOSTUNREACH, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ECONNREFUSED, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ECONNRESET, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ENOTCONN, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?EKEYEXPIRED, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?EHOSTDOWN, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ENONET, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ESHUTDOWN, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ECOMM, ?HTTP_503_SERVICE_UNAVAILABLE},
+
+        {?EIO, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?EREMOTEIO, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?EUCLEAN, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?EHWPOISON, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?ESTALE, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?ENOKEY, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?EKEYREVOKED, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?EKEYREJECTED, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?ENOMEDIUM, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?EMEDIUMTYPE, ?HTTP_500_INTERNAL_SERVER_ERROR},
+
+        {?EINVAL, ?HTTP_400_BAD_REQUEST},
+        {?ENODATA, ?HTTP_400_BAD_REQUEST},
+        {'Some error text', ?HTTP_400_BAD_REQUEST}
+    ]).
 
 
 ctx_test_() ->
@@ -226,8 +283,10 @@ ctx_unknown_fields_test() ->
     ?assertEqual(Error, errors:from_json(ErrorJson)).
 
 
-http_code_for_nonexistent_error_test() ->
-    ?assertException(error, _, errors:to_http_code({error, gibberish})).
+http_code_and_errno_for_nonexistent_error_test() ->
+    % the code and errno of the internal server error that to_json/1 turns it into
+    ?assertEqual(?HTTP_500_INTERNAL_SERVER_ERROR, errors:to_http_code({error, gibberish})),
+    ?assertEqual({true, ?EAGAIN}, errors:to_errno({error, gibberish})).
 
 
 is_known_error_test_() ->
@@ -247,6 +306,14 @@ is_posix_code_test() ->
     ?assertNot(errors:is_posix_code(?OK)),
     ?assertNot(errors:is_posix_code(gibberish)),
     ?assertNot(errors:is_posix_code(<<"eacces">>)).
+
+
+posix_codes_test() ->
+    PosixCodes = errors:posix_codes(),
+    ?assert(lists:all(fun errors:is_posix_code/1, PosixCodes)),
+    ?assertEqual(lists:usort(PosixCodes), lists:sort(PosixCodes)),
+    ?assert(lists:member(?EKEYEXPIRED, PosixCodes)),
+    ?assert(lists:member(?EHWPOISON, PosixCodes)).
 
 
 cannot_translate_error_test() ->
@@ -1273,8 +1340,8 @@ testcases() -> [
     %% posix errors
     %%--------------------------------------------------------------------
     #testcase{
-        error = ?ERR_POSIX(eacess),
-        deprecated_error = ?DEPRECATED_ERROR_POSIX(eacess)
+        error = ?ERR_POSIX(?EACCES),
+        deprecated_error = ?DEPRECATED_ERROR_POSIX(?EACCES)
     }
 ].
 
