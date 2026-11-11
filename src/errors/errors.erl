@@ -412,8 +412,9 @@ to_http_code(_) ->
 
 
 -spec to_errno(error()) -> false | {true, errno()}.
-to_errno(?ERR_UNRECOGNIZED_ERROR(_)) -> 
-    {true, ?EAGAIN};
+to_errno(?ERR_UNRECOGNIZED_ERROR(_)) ->
+    % An error that only a newer peer knows rarely passes when retried
+    {true, ?EIO};
 
 % TODO VFS-12637 - remove below cases after below errors are generated in new format
 to_errno(Error = ?ERROR_ALREADY_EXISTS) ->

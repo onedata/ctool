@@ -155,6 +155,7 @@ http_code_and_errno_test_() ->
         end}
     end, [
         % general
+        {?ERR_UNRECOGNIZED_ERROR(#{<<"id">> => <<"someErrorThatWasNotSpecifiedInThisSoftwareVersion">>}), ?HTTP_500_INTERNAL_SERVER_ERROR, ?EIO},
         {?ERR_LIMIT_REACHED(1000, <<"number of requests">>), ?HTTP_409_CONFLICT, ?ENOSPC},
         {?ERR_NOT_IMPLEMENTED, ?HTTP_501_NOT_IMPLEMENTED, ?ENOTSUP},
         {?ERROR_NOT_SUPPORTED, ?HTTP_409_CONFLICT, ?ENOTSUP},
