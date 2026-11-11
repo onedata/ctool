@@ -36,7 +36,7 @@ to_json(?ERR_ATM_LANE_EXECUTION_RETRY_FAILED(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_ATM_LANE_EXECUTION_RETRY_FAILED_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Failed to retry specified lane execution. Lane execution can be retried only if all items have been processed but some of them failed.">>
+        <<"description">> => <<"Cannot retry the lane execution: it can be retried only when all its items were processed and some of them failed.">>
     }.
 
 
@@ -47,11 +47,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_ATM_LANE_EXECUTION_RETRY_FAILED_ID}) 
     ?ERR_ATM_LANE_EXECUTION_RETRY_FAILED(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EPERM}.

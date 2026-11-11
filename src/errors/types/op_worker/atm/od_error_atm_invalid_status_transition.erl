@@ -44,7 +44,7 @@ to_json(?ERR_ATM_INVALID_STATUS_TRANSITION(ErrorCtx, PrevStatus, NewStatus)) ->
             <<"newStatus">> => NewStatusJson
         },
         <<"description">> => od_error:format_description(
-            "Invalid status transition from \"~ts\" to \"~ts\".",
+            "Cannot change the status from \"~ts\" to \"~ts\".",
             [PrevStatusJson, NewStatusJson]
         )
     }.
@@ -65,11 +65,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_ATM_INVALID_STATUS_TRANSITION_ID}) ->
     ?ERR_ATM_INVALID_STATUS_TRANSITION(ErrorCtx, PrevStatus, NewStatus).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EPERM}.

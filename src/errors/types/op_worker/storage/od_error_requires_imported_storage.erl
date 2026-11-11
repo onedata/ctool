@@ -40,7 +40,7 @@ to_json(?ERR_REQUIRES_IMPORTED_STORAGE(ErrorCtx, StorageId)) ->
             <<"storageId">> => StorageId
         },
         <<"description">> => od_error:format_description(
-            "Cannot apply for the storage backend \"~ts\". This operation requires an imported storage backend.",
+            "The operation requires an imported storage backend, and the storage backend \"~ts\" is not imported.",
             [StorageId]
         )
     }.
@@ -58,11 +58,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_REQUIRES_IMPORTED_STORAGE_ID}) ->
     ?ERR_REQUIRES_IMPORTED_STORAGE(ErrorCtx, StorageId).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    {true, ?EINVAL}.
+    {true, ?ENOTSUP}.

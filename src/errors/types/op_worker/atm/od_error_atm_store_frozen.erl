@@ -40,7 +40,7 @@ to_json(?ERR_ATM_STORE_FROZEN(ErrorCtx, AtmStoreSchemaId)) ->
             <<"atmStoreSchemaId">> => AtmStoreSchemaId
         },
         <<"description">> => od_error:format_description(
-            "Failed to perform operation on an automation store (schema ID: \"~ts\") as any modification is forbidden (frozen state).",
+            "Cannot modify the automation store \"~ts\" while it is frozen.",
             [AtmStoreSchemaId]
         )
     }.
@@ -58,11 +58,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_ATM_STORE_FROZEN_ID}) ->
     ?ERR_ATM_STORE_FROZEN(ErrorCtx, AtmStoreSchemaId).
 
 
--spec to_http_code(t()) -> ?HTTP_403_FORBIDDEN.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_403_FORBIDDEN.
+    ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EPERM}.

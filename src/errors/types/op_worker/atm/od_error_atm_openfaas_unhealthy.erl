@@ -36,7 +36,8 @@ to_json(?ERR_ATM_OPENFAAS_UNHEALTHY(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_ATM_OPENFAAS_UNHEALTHY_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"The OpenFaaS service is unhealthy.">>
+        <<"description">> => <<"The OpenFaaS service is unhealthy.">>,
+        <<"hint">> => <<"Retry later, and check the OpenFaaS service and its configuration if the problem persists.">>
     }.
 
 
@@ -52,6 +53,6 @@ to_http_code(_) ->
     ?HTTP_503_SERVICE_UNAVAILABLE.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EAGAIN}.

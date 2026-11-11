@@ -62,11 +62,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_NOT_A_LOCAL_STORAGE_SUPPORTING_SPACE_
     ?ERR_NOT_A_LOCAL_STORAGE_SUPPORTING_SPACE(ErrorCtx, ProviderId, StorageId, SpaceId).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_404_NOT_FOUND.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_404_NOT_FOUND.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    {true, ?EINVAL}.
+    {true, ?ENOENT}.

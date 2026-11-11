@@ -40,7 +40,7 @@ to_json(?ERR_ATM_PARALLEL_BOX_EMPTY(ErrorCtx, AtmParallelBoxSchemaId)) ->
             <<"atmParallelBoxSchemaId">> => AtmParallelBoxSchemaId
         },
         <<"description">> => od_error:format_description(
-            "Bad automation parallel box: parallel box (ID: \"~ts\") must not be empty.",
+            "Cannot execute the automation parallel box \"~ts\" because it has no tasks.",
             [AtmParallelBoxSchemaId]
         )
     }.
@@ -58,11 +58,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_ATM_PARALLEL_BOX_EMPTY_ID}) ->
     ?ERR_ATM_PARALLEL_BOX_EMPTY(ErrorCtx, AtmParallelBoxSchemaId).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?ENOTSUP}.

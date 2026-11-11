@@ -216,11 +216,9 @@
     od_error_atm_task_arg_mapping_failed:t() |
     od_error_atm_task_execution_creation_failed:t() |
     od_error_atm_task_execution_initiation_failed:t() |
-    od_error_atm_task_execution_stopped:t() |
     od_error_atm_task_result_dispatch_failed:t() |
     od_error_atm_task_result_mapping_failed:t() |
     od_error_atm_task_result_missing:t() |
-    od_error_atm_unsupported_data_type:t() |
     od_error_atm_workflow_empty:t() |
     od_error_atm_workflow_execution_ended:t() |
     od_error_atm_workflow_execution_not_ended:t() |
@@ -497,7 +495,7 @@ format_csv(Values) ->
 
 -spec onedata_errors_revision() -> binary().
 onedata_errors_revision() ->
-    <<"64b63a9b">>.
+    <<"439272fc">>.
 
 
 %%%===================================================================

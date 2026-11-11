@@ -36,7 +36,8 @@ to_json(?ERR_QUOTA_EXCEEDED(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_QUOTA_EXCEEDED_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Space's storage quota has been exceeded.">>
+        <<"description">> => <<"Space's storage quota has been exceeded.">>,
+        <<"hint">> => <<"Free up storage in the space, or ask for a larger support of the space.">>
     }.
 
 
@@ -47,9 +48,9 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_QUOTA_EXCEEDED_ID}) ->
     ?ERR_QUOTA_EXCEEDED(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.

@@ -40,7 +40,7 @@ to_json(?ERR_ATM_TASK_ARG_MAPPER_FOR_NONEXISTENT_LAMBDA_ARG(ErrorCtx, Argument))
             <<"argument">> => Argument
         },
         <<"description">> => od_error:format_description(
-            "Found an excessive argument mapper for nonexistent lambda argument: ~ts.",
+            "The task maps the argument \"~ts\", which the lambda does not have.",
             [Argument]
         )
     }.
@@ -63,6 +63,6 @@ to_http_code(_) ->
     ?HTTP_400_BAD_REQUEST.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EINVAL}.

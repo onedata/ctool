@@ -45,7 +45,7 @@ to_json(?ERR_ATM_DATA_VALUE_CONSTRAINT_UNVERIFIED(ErrorCtx, Value, Type, ValueCo
             <<"valueConstraints">> => ValueConstraints
         },
         <<"description">> => od_error:format_description(
-            "Provided value of type \"~ts\" doesn't meet the constraints: \"~ts\".",
+            "The value of type \"~ts\" does not meet the constraints: ~ts.",
             [TypeJson, ValueConstraintsPrint]
         )
     }.
@@ -71,6 +71,6 @@ to_http_code(_) ->
     ?HTTP_400_BAD_REQUEST.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EINVAL}.

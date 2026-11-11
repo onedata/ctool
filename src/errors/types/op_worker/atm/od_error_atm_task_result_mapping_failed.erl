@@ -44,7 +44,7 @@ to_json(?ERR_ATM_TASK_RESULT_MAPPING_FAILED(ErrorCtx, Result, SpecificError)) ->
             <<"specificError">> => SpecificErrorJson
         },
         <<"description">> => od_error:format_description(
-            "Failed to map automation task execution result \"~ts\": ~ts",
+            "Could not map the automation task result \"~ts\": ~ts",
             [Result, SpecificErrorPrint]
         )
     }.
@@ -69,6 +69,6 @@ to_http_code(_) ->
     ?HTTP_400_BAD_REQUEST.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EINVAL}.

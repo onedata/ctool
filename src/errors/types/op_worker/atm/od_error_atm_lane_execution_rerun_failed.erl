@@ -36,7 +36,7 @@ to_json(?ERR_ATM_LANE_EXECUTION_RERUN_FAILED(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_ATM_LANE_EXECUTION_RERUN_FAILED_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Failed to rerun specified lane execution. Lane execution can be rerun only if it is in one of the following states: \"finished\", \"failed\", \"cancelled\".">>
+        <<"description">> => <<"Cannot rerun the lane execution: only a lane execution in the \"finished\", \"failed\" or \"cancelled\" state can be rerun.">>
     }.
 
 
@@ -47,11 +47,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_ATM_LANE_EXECUTION_RERUN_FAILED_ID}) 
     ?ERR_ATM_LANE_EXECUTION_RERUN_FAILED(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EPERM}.

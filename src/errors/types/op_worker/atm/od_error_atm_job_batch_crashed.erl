@@ -63,6 +63,6 @@ to_http_code(_) ->
     ?HTTP_500_INTERNAL_SERVER_ERROR.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EIO}.
