@@ -42,7 +42,7 @@ to_json(?ERR_POSIX(ErrorCtx, Errno)) ->
             <<"errno">> => ErrnoJson
         },
         <<"description">> => od_error:format_description(
-            "Operation failed with POSIX error: ~ts.",
+            "The operation failed with the POSIX error \"~ts\".",
             [ErrnoJson]
         )
     }.
