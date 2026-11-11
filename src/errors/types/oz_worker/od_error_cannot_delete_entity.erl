@@ -43,8 +43,8 @@ to_json(?ERR_CANNOT_DELETE_ENTITY(ErrorCtx, EntityType, EntityId)) ->
             <<"entityId">> => EntityId
         },
         <<"description">> => od_error:format_description(
-            "Cannot delete ~ts:~ts; failed to delete some dependent relations.",
-            [EntityTypeJson, EntityId]
+            "Could not delete the entity \"~ts\" of type \"~ts\" because some of its relations could not be deleted.",
+            [EntityId, EntityTypeJson]
         )
     }.
 
@@ -68,6 +68,6 @@ to_http_code(_) ->
     ?HTTP_500_INTERNAL_SERVER_ERROR.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EIO}.

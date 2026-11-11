@@ -36,7 +36,7 @@ to_json(?ERR_SUBDOMAIN_DELEGATION_NOT_SUPPORTED(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_SUBDOMAIN_DELEGATION_NOT_SUPPORTED_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"This operation is not available, since subdomain delegation is not supported by this Onezone service.">>
+        <<"description">> => <<"Cannot perform the operation because this Onezone service does not support subdomain delegation.">>
     }.
 
 
@@ -47,11 +47,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_SUBDOMAIN_DELEGATION_NOT_SUPPORTED_ID
     ?ERR_SUBDOMAIN_DELEGATION_NOT_SUPPORTED(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?ENOTSUP}.

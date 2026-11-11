@@ -36,7 +36,8 @@ to_json(?ERR_CANNOT_DELETE_NON_EMPTY_HANDLE_SERVICE(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_CANNOT_DELETE_NON_EMPTY_HANDLE_SERVICE_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"This handle service cannot be deleted as it still has some handles registered. All the handles would have to be deleted first, but proceed with caution as Public Data records should be persistent.">>
+        <<"description">> => <<"Cannot delete the handle service because it still has registered handles.">>,
+        <<"hint">> => <<"Delete its handles first, keeping in mind that Public Data records are meant to be persistent.">>
     }.
 
 
@@ -47,11 +48,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_CANNOT_DELETE_NON_EMPTY_HANDLE_SERVIC
     ?ERR_CANNOT_DELETE_NON_EMPTY_HANDLE_SERVICE(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EPERM}.
