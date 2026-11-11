@@ -214,7 +214,20 @@ http_code_and_errno_test_() ->
         {?ERR_NODE_NOT_COMPATIBLE(<<"onepanel@example.com">>, ?ONEPROVIDER), ?HTTP_409_CONFLICT, ?EPERM},
 
         % connection
-        {?ERR_NO_CONNECTION_TO_CLUSTER_NODE(<<"panel@node">>), ?HTTP_503_SERVICE_UNAVAILABLE, ?EAGAIN}
+        {?ERR_NO_CONNECTION_TO_CLUSTER_NODE(<<"panel@node">>), ?HTTP_503_SERVICE_UNAVAILABLE, ?EAGAIN},
+
+        % data_validation
+        {?ERR_GUI_PACKAGE_UNVERIFIED(<<"5f38fb2e288be67bacc9c206e40f28ee42f9bba9c521f5d6036a4217abd146ba">>), ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_ILLEGAL_SUPPORT_STAGE_TRANSITION(none, none), ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_TSC_MISSING_LAYOUT(#{<<"TS1">> => [<<"M1">>, <<"M2">>]}), ?HTTP_404_NOT_FOUND, ?ENOENT},
+        {?ERR_TSC_TOO_MANY_METRICS(10000), ?HTTP_409_CONFLICT, ?ENOSPC},
+        {?ERR_BAD_VALUE_ID_NOT_FOUND(<<"spaceId">>), ?HTTP_400_BAD_REQUEST, ?ENOENT},
+        {?ERR_BAD_VALUE_IDENTIFIER_OCCUPIED(<<"spaceId">>), ?HTTP_409_CONFLICT, ?EEXIST},
+        {?ERR_BAD_VALUE_TSC_CONFLICTING_METRIC_CONFIG(
+            <<"TS1">>, <<"M1">>,
+            #metric_config{resolution = 60, retention = 5, aggregator = max},
+            #metric_config{resolution = 3600, retention = 24, aggregator = sum}
+        ), ?HTTP_409_CONFLICT, ?EEXIST}
     ]).
 
 

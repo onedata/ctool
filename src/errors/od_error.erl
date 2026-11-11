@@ -495,7 +495,7 @@ format_csv(Values) ->
 
 -spec onedata_errors_revision() -> binary().
 onedata_errors_revision() ->
-    <<"e9818b97">>.
+    <<"e833fa86">>.
 
 
 %%%===================================================================
