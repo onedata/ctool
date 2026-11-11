@@ -36,7 +36,7 @@ to_json(?ERR_RPC_UNDEFINED(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_RPC_UNDEFINED_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"GraphSync error: requested RPC operation is not defined.">>
+        <<"description">> => <<"The requested RPC operation is not defined.">>
     }.
 
 

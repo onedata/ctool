@@ -241,7 +241,11 @@ http_code_and_errno_test_() ->
 
         % oz_worker (VFS-12486: they replace forbiddenWithHint, 403)
         {?ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON(<<"spaceId">>, <<"2026-11-18T10:00:00Z">>), ?HTTP_409_CONFLICT, ?EPERM},
-        {?ERR_SPACE_MEMBERSHIP_REQUEST_RECENTLY_REJECTED(<<"spaceId">>, <<"2026-12-11T10:00:00Z">>), ?HTTP_409_CONFLICT, ?EPERM}
+        {?ERR_SPACE_MEMBERSHIP_REQUEST_RECENTLY_REJECTED(<<"spaceId">>, <<"2026-12-11T10:00:00Z">>), ?HTTP_409_CONFLICT, ?EPERM},
+
+        % graph_sync
+        {?ERR_EXPECTED_HANDSHAKE_MESSAGE, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_HANDSHAKE_ALREADY_DONE, ?HTTP_409_CONFLICT, ?EPERM}
     ]).
 
 

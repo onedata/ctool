@@ -42,7 +42,7 @@ to_json(?ERR_BAD_VERSION(ErrorCtx, SupportedVersions)) ->
             <<"supportedVersions">> => SupportedVersions
         },
         <<"description">> => od_error:format_description(
-            "GraphSync error: bad protocol version; supported versions: ~ts.",
+            "The protocol version is not supported; supported versions: ~ts.",
             [SupportedVersionsPrint]
         )
     }.
