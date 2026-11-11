@@ -237,7 +237,11 @@ http_code_and_errno_test_() ->
         {?ERR_INVITE_TOKEN_CONSUMER_INVALID(?SUB(nobody)), ?HTTP_403_FORBIDDEN, ?EACCES},
         {?ERR_INVITE_TOKEN_SUBJECT_NOT_AUTHORIZED, ?HTTP_403_FORBIDDEN, ?EACCES},
         {?ERR_INVITE_TOKEN_TARGET_ID_INVALID(<<"123456">>), ?HTTP_404_NOT_FOUND, ?ENOENT},
-        {?ERR_INVITE_TOKEN_USAGE_LIMIT_REACHED, ?HTTP_409_CONFLICT, ?ENOSPC}
+        {?ERR_INVITE_TOKEN_USAGE_LIMIT_REACHED, ?HTTP_409_CONFLICT, ?ENOSPC},
+
+        % oz_worker (VFS-12486: they replace forbiddenWithHint, 403)
+        {?ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON(<<"spaceId">>, <<"2026-11-18T10:00:00Z">>), ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_SPACE_MEMBERSHIP_REQUEST_RECENTLY_REJECTED(<<"spaceId">>, <<"2026-12-11T10:00:00Z">>), ?HTTP_409_CONFLICT, ?EPERM}
     ]).
 
 
@@ -458,17 +462,6 @@ testcases() -> [
     #testcase{
         error = ?ERR_FORBIDDEN,
         deprecated_error = ?DEPRECATED_ERROR_FORBIDDEN
-    },
-    % NOTE: there is ?DEPRECATED_ERROR_FORBIDDEN(Hint) that is replaced by this
-    % one but those two are not compatible (they have different ids).
-    #testcase{
-        error = ?ERR_FORBIDDEN_WITH_HINT(<<"hint">>)
-    },
-    #testcase{
-        error = ?ERR_FORBIDDEN_WITH_HINT(<<"Sausage not for the dog">>)
-    },
-    #testcase{
-        error = ?ERR_FORBIDDEN_WITH_HINT(<<"Honey not for the piglets.">>)
     },
     #testcase{
         error = ?ERR_UNAUTHORIZED(?ERR_NOT_AN_ACCESS_TOKEN(?IDENTITY_TOKEN)),
@@ -1403,6 +1396,12 @@ testcases() -> [
     #testcase{
         error = ?ERR_SPACE_MARKETPLACE_DISABLED,
         deprecated_error = ?DEPRECATED_ERROR_SPACE_MARKETPLACE_DISABLED
+    },
+    #testcase{
+        error = ?ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON(<<"spaceId">>, <<"2026-11-18T10:00:00Z">>)
+    },
+    #testcase{
+        error = ?ERR_SPACE_MEMBERSHIP_REQUEST_RECENTLY_REJECTED(<<"spaceId">>, <<"2026-12-11T10:00:00Z">>)
     },
 
     %%--------------------------------------------------------------------

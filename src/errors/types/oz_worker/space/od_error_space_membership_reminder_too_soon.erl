@@ -7,10 +7,10 @@
 %%% @end
 %%%-------------------------------------------------------------------
 %%% @doc
-%%% This module implements od_error for 'od_error_forbidden_with_hint'.
+%%% This module implements od_error for 'od_error_space_membership_reminder_too_soon'.
 %%% @end
 %%%-------------------------------------------------------------------
--module(od_error_forbidden_with_hint).
+-module(od_error_space_membership_reminder_too_soon).
 
 -behaviour(od_error).
 
@@ -32,37 +32,39 @@
 
 
 -spec to_json(t()) -> json_utils:json_map().
-to_json(?ERR_FORBIDDEN_WITH_HINT(ErrorCtx, Hint)) ->
+to_json(?ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON(ErrorCtx, SpaceId, ReminderAllowedAt)) ->
     #{
-        <<"id">> => ?ERR_FORBIDDEN_WITH_HINT_ID,
+        <<"id">> => ?ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
         <<"details">> => #{
-            <<"hint">> => Hint
+            <<"spaceId">> => SpaceId,
+            <<"reminderAllowedAt">> => ReminderAllowedAt
         },
         <<"description">> => od_error:format_description(
-            "You are not authorized to perform this operation: ~ts",
-            [Hint]
+            "Cannot send a reminder about the membership request to space \"~ts\" before ~ts.",
+            [SpaceId, ReminderAllowedAt]
         )
     }.
 
 
 -spec from_json(json_utils:json_map()) -> t().
-from_json(OdErrorJson = #{<<"id">> := ?ERR_FORBIDDEN_WITH_HINT_ID}) ->
+from_json(OdErrorJson = #{<<"id">> := ?ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON_ID}) ->
     ErrorCtxJson = maps:get(<<"ctx">>, OdErrorJson, #{}),
     ErrorCtx = od_error:ctx_from_json(ErrorCtxJson),
 
     DetailsJson = maps:get(<<"details">>, OdErrorJson),
 
-    Hint = maps:get(<<"hint">>, DetailsJson),
+    SpaceId = maps:get(<<"spaceId">>, DetailsJson),
+    ReminderAllowedAt = maps:get(<<"reminderAllowedAt">>, DetailsJson),
 
-    ?ERR_FORBIDDEN_WITH_HINT(ErrorCtx, Hint).
+    ?ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON(ErrorCtx, SpaceId, ReminderAllowedAt).
 
 
--spec to_http_code(t()) -> ?HTTP_403_FORBIDDEN.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_403_FORBIDDEN.
+    ?HTTP_409_CONFLICT.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    {true, ?EACCES}.
+    {true, ?EPERM}.

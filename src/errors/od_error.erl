@@ -92,7 +92,6 @@
 -type auth_error() ::
     od_error_bad_basic_credentials:t() |
     od_error_forbidden:t() |
-    od_error_forbidden_with_hint:t() |
     od_error_unauthorized:t() |
     od_error_user_blocked:t() |
     auth_token_error().
@@ -270,7 +269,9 @@
 
 -type oz_worker_space_error() ::
     od_error_space_already_supported_with_imported_storage:t() |
-    od_error_space_marketplace_disabled:t().
+    od_error_space_marketplace_disabled:t() |
+    od_error_space_membership_reminder_too_soon:t() |
+    od_error_space_membership_request_recently_rejected:t().
 
 -type oz_worker_subdomain_error() ::
     od_error_subdomain_delegation_disabled:t() |
@@ -495,7 +496,7 @@ format_csv(Values) ->
 
 -spec onedata_errors_revision() -> binary().
 onedata_errors_revision() ->
-    <<"56705477">>.
+    <<"ca72e733">>.
 
 
 %%%===================================================================

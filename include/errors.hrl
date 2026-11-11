@@ -98,9 +98,6 @@
 -define(ERR_FORBIDDEN, ?ERR(?ERR_FORBIDDEN_TYPE)).
 -define(ERR_FORBIDDEN(ErrorCtx), ?ERR(?ERR_FORBIDDEN_TYPE, undefined, ErrorCtx)).
 
--define(ERR_FORBIDDEN_WITH_HINT(Hint), ?ERR(?ERR_FORBIDDEN_WITH_HINT_TYPE, {Hint})).
--define(ERR_FORBIDDEN_WITH_HINT(ErrorCtx, Hint), ?ERR(?ERR_FORBIDDEN_WITH_HINT_TYPE, {Hint}, ErrorCtx)).
-
 -define(ERR_UNAUTHORIZED(AuthError), ?ERR(?ERR_UNAUTHORIZED_TYPE, {AuthError})).
 -define(ERR_UNAUTHORIZED(ErrorCtx, AuthError), ?ERR(?ERR_UNAUTHORIZED_TYPE, {AuthError}, ErrorCtx)).
 
@@ -685,6 +682,12 @@
 
 -define(ERR_SPACE_MARKETPLACE_DISABLED, ?ERR(?ERR_SPACE_MARKETPLACE_DISABLED_TYPE)).
 -define(ERR_SPACE_MARKETPLACE_DISABLED(ErrorCtx), ?ERR(?ERR_SPACE_MARKETPLACE_DISABLED_TYPE, undefined, ErrorCtx)).
+
+-define(ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON(SpaceId, ReminderAllowedAt), ?ERR(?ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON_TYPE, {SpaceId, ReminderAllowedAt})).
+-define(ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON(ErrorCtx, SpaceId, ReminderAllowedAt), ?ERR(?ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON_TYPE, {SpaceId, ReminderAllowedAt}, ErrorCtx)).
+
+-define(ERR_SPACE_MEMBERSHIP_REQUEST_RECENTLY_REJECTED(SpaceId, NextRequestAllowedAt), ?ERR(?ERR_SPACE_MEMBERSHIP_REQUEST_RECENTLY_REJECTED_TYPE, {SpaceId, NextRequestAllowedAt})).
+-define(ERR_SPACE_MEMBERSHIP_REQUEST_RECENTLY_REJECTED(ErrorCtx, SpaceId, NextRequestAllowedAt), ?ERR(?ERR_SPACE_MEMBERSHIP_REQUEST_RECENTLY_REJECTED_TYPE, {SpaceId, NextRequestAllowedAt}, ErrorCtx)).
 
 
 %%--------------------------------------------------------------------
