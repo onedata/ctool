@@ -138,23 +138,33 @@ assert_valid_error_json(Json) ->
 
 
 http_code_test_() ->
-    lists:map(fun(#testcase{error = Error, deprecated_error = DeprecatedError}) ->
+    lists:map(fun(#testcase{error = Error}) ->
         {str_utils:to_binary(Error), fun() ->
             Code = errors:to_http_code(Error),
             ?assert(Code >= 400),
-            ?assert(Code =< 503),
-
-            case {Error, DeprecatedError} of
-                {_, undefined} ->
-                    ok;
-                {?ERR_POSIX(_), _} ->
-                    % deprecated_errors gives 400 to every POSIX error; see posix_http_code_test_/0
-                    ok;
-                _ ->
-                    ?assertEqual(deprecated_errors:to_http_code(DeprecatedError), Code)
-            end
+            ?assert(Code =< 503)
         end}
     end, testcases()).
+
+
+http_code_and_errno_test_() ->
+    lists:map(fun({Error, ExpCode, ExpErrno}) ->
+        {str_utils:to_binary(Error), fun() ->
+            ?assertEqual(ExpCode, errors:to_http_code(Error)),
+            ?assertEqual({true, ExpErrno}, errors:to_errno(Error))
+        end}
+    end, [
+        % general
+        {?ERR_LIMIT_REACHED(1000, <<"number of requests">>), ?HTTP_409_CONFLICT, ?ENOSPC},
+        {?ERR_NOT_IMPLEMENTED, ?HTTP_501_NOT_IMPLEMENTED, ?ENOTSUP},
+        {?ERROR_NOT_SUPPORTED, ?HTTP_409_CONFLICT, ?ENOTSUP},
+        {?ERR_UNREGISTERED_ONEPROVIDER, ?HTTP_409_CONFLICT, ?EPERM}
+    ]).
+
+
+hint_test() ->
+    ?assert(maps:is_key(<<"hint">>, errors:to_json(?ERR_TEMPORARY_FAILURE))),
+    ?assertNot(maps:is_key(<<"hint">>, errors:to_json(?ERR_LIMIT_REACHED(1000, <<"number of requests">>)))).
 
 
 posix_http_code_test_() ->
