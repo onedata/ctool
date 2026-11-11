@@ -48,7 +48,7 @@ to_json(?ERR_DNS_SERVERS_UNREACHABLE(ErrorCtx, Servers)) ->
             <<"servers">> => ServersJson
         },
         <<"description">> => od_error:format_description(
-            "Error fetching DNS records. Used servers: ~ts.",
+            "Could not query any of the DNS servers ~ts.",
             [ServersPrint]
         )
     }.
@@ -77,6 +77,6 @@ to_http_code(_) ->
     ?HTTP_503_SERVICE_UNAVAILABLE.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EAGAIN}.

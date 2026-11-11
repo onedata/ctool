@@ -36,7 +36,7 @@ to_json(?ERR_LETS_ENCRYPT_NOT_REACHABLE(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_LETS_ENCRYPT_NOT_REACHABLE_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Connection to the Let's Encrypt server failed.">>
+        <<"description">> => <<"Could not connect to the Let's Encrypt server.">>
     }.
 
 
@@ -52,6 +52,6 @@ to_http_code(_) ->
     ?HTTP_503_SERVICE_UNAVAILABLE.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EAGAIN}.

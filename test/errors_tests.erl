@@ -204,7 +204,14 @@ http_code_and_errno_test_() ->
         {?ERR_VIEW_NOT_EXISTS_ON(<<"providerId">>), ?HTTP_404_NOT_FOUND, ?ENOENT},
         {?ERR_QUOTA_EXCEEDED, ?HTTP_409_CONFLICT, ?ENOSPC},
         {?ERR_STORAGE_IN_USE, ?HTTP_409_CONFLICT, ?EPERM},
-        {?ERR_STORAGE_TEST_FAILED(access), ?HTTP_400_BAD_REQUEST, ?EINVAL}
+        {?ERR_STORAGE_TEST_FAILED(access), ?HTTP_400_BAD_REQUEST, ?EINVAL},
+
+        % onepanel
+        {?ERR_LETS_ENCRYPT_RESPONSE(undefined, <<"Bad Let's Encrypt response">>), ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_NO_CONNECTION_TO_NEW_NODE(<<"onepanel@example.com">>), ?HTTP_503_SERVICE_UNAVAILABLE, ?EAGAIN},
+        {?ERR_NO_SERVICE_NODES(op_worker), ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_NODE_ALREADY_IN_CLUSTER(<<"onepanel@example.com">>), ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_NODE_NOT_COMPATIBLE(<<"onepanel@example.com">>, ?ONEPROVIDER), ?HTTP_409_CONFLICT, ?EPERM}
     ]).
 
 
