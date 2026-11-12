@@ -16,7 +16,7 @@
 
 -include("errors.hrl").
 -include("http/codes.hrl").
--include("onedata.hrl").
+
 
 -type t() :: {error, #od_error{type :: ?MODULE}}.
 
@@ -32,19 +32,22 @@
 
 
 -spec to_json(t()) -> json_utils:json_map().
-to_json(?ERR_NODE_NOT_COMPATIBLE(ErrorCtx, Hostname, NodeClusterType)) when
-    NodeClusterType == ?ONEPROVIDER;
-    NodeClusterType == ?ONEZONE
-->
+to_json(?ERR_NODE_NOT_COMPATIBLE(ErrorCtx, Hostname, ClusterType)) ->
+    ClusterTypeJson = case ClusterType of
+        onezone -> <<"onezone">>;
+        oneprovider -> <<"oneprovider">>
+    end,
+
     #{
         <<"id">> => ?ERR_NODE_NOT_COMPATIBLE_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
         <<"details">> => #{
-            <<"hostname">> => Hostname, <<"clusterType">> => NodeClusterType
+            <<"hostname">> => Hostname,
+            <<"clusterType">> => ClusterTypeJson
         },
         <<"description">> => od_error:format_description(
             "Cannot add the node \"~ts\" because it is a ~ts node.",
-            [Hostname, NodeClusterType]
+            [Hostname, ClusterTypeJson]
         )
     }.
 
@@ -58,7 +61,10 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_NODE_NOT_COMPATIBLE_ID}) ->
 
     Hostname = maps:get(<<"hostname">>, DetailsJson),
     ClusterTypeJson = maps:get(<<"clusterType">>, DetailsJson),
-    ClusterType = erlang:binary_to_existing_atom(ClusterTypeJson, utf8),
+    ClusterType = case ClusterTypeJson of
+        <<"onezone">> -> onezone;
+        <<"oneprovider">> -> oneprovider
+    end,
 
     ?ERR_NODE_NOT_COMPATIBLE(ErrorCtx, Hostname, ClusterType).
 

@@ -309,8 +309,8 @@
 -define(ERR_BAD_VALUE_TOKEN(Key, TokenError), ?ERR(?ERR_BAD_VALUE_TOKEN_TYPE, {Key, TokenError})).
 -define(ERR_BAD_VALUE_TOKEN(ErrorCtx, Key, TokenError), ?ERR(?ERR_BAD_VALUE_TOKEN_TYPE, {Key, TokenError}, ErrorCtx)).
 
--define(ERR_BAD_VALUE_TOKEN_TYPE(Key), ?ERR(?ERR_BAD_VALUE_TOKEN_TYPE_TYPE, {Key})).
--define(ERR_BAD_VALUE_TOKEN_TYPE(ErrorCtx, Key), ?ERR(?ERR_BAD_VALUE_TOKEN_TYPE_TYPE, {Key}, ErrorCtx)).
+-define(ERR_BAD_VALUE_TOKEN_KIND(Key), ?ERR(?ERR_BAD_VALUE_TOKEN_KIND_TYPE, {Key})).
+-define(ERR_BAD_VALUE_TOKEN_KIND(ErrorCtx, Key), ?ERR(?ERR_BAD_VALUE_TOKEN_KIND_TYPE, {Key}, ErrorCtx)).
 
 -define(ERR_BAD_VALUE_TOO_HIGH(Key, Limit), ?ERR(?ERR_BAD_VALUE_TOO_HIGH_TYPE, {Key, Limit})).
 -define(ERR_BAD_VALUE_TOO_HIGH(ErrorCtx, Key, Limit), ?ERR(?ERR_BAD_VALUE_TOO_HIGH_TYPE, {Key, Limit}, ErrorCtx)).

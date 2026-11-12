@@ -7,10 +7,10 @@
 %%% @end
 %%%-------------------------------------------------------------------
 %%% @doc
-%%% This module implements od_error for 'od_error_bad_value_token_type'.
+%%% This module implements od_error for 'od_error_bad_value_token_kind'.
 %%% @end
 %%%-------------------------------------------------------------------
--module(od_error_bad_value_token_type).
+-module(od_error_bad_value_token_kind).
 
 -behaviour(od_error).
 
@@ -32,9 +32,9 @@
 
 
 -spec to_json(t()) -> json_utils:json_map().
-to_json(?ERR_BAD_VALUE_TOKEN_TYPE(ErrorCtx, Key)) ->
+to_json(?ERR_BAD_VALUE_TOKEN_KIND(ErrorCtx, Key)) ->
     #{
-        <<"id">> => ?ERR_BAD_VALUE_TOKEN_TYPE_ID,
+        <<"id">> => ?ERR_BAD_VALUE_TOKEN_KIND_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
         <<"details">> => #{
             <<"key">> => Key
@@ -47,7 +47,7 @@ to_json(?ERR_BAD_VALUE_TOKEN_TYPE(ErrorCtx, Key)) ->
 
 
 -spec from_json(json_utils:json_map()) -> t().
-from_json(OdErrorJson = #{<<"id">> := ?ERR_BAD_VALUE_TOKEN_TYPE_ID}) ->
+from_json(OdErrorJson = #{<<"id">> := ?ERR_BAD_VALUE_TOKEN_KIND_ID}) ->
     ErrorCtxJson = maps:get(<<"ctx">>, OdErrorJson, #{}),
     ErrorCtx = od_error:ctx_from_json(ErrorCtxJson),
 
@@ -55,7 +55,7 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_BAD_VALUE_TOKEN_TYPE_ID}) ->
 
     Key = maps:get(<<"key">>, DetailsJson),
 
-    ?ERR_BAD_VALUE_TOKEN_TYPE(ErrorCtx, Key).
+    ?ERR_BAD_VALUE_TOKEN_KIND(ErrorCtx, Key).
 
 
 -spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.

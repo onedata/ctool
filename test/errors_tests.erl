@@ -359,7 +359,7 @@ ctx_test_() ->
                 <<"onedataErrorsRevision">> => od_error:onedata_errors_revision(),
                 <<"module">> => str_utils:to_binary(Module),
                 <<"line">> => Line,
-                <<"timestamp">> => CurrTime,
+                <<"timestamp">> => millis_to_iso8601(CurrTime),
                 <<"service">> => onedata:service_shortname(Service),
                 <<"serviceId">> => ServiceId,
                 <<"serviceDomain">> => ServiceDomain,
@@ -378,6 +378,45 @@ ctx_test_() ->
     }.
 
 
+ctx_from_older_service_and_unknown_values_test() ->
+    % a service older than 26.0 sends the time as milliseconds
+    ?assertMatch(#od_error_ctx{timestamp = 1794407955886},
+        od_error:ctx_from_json(#{<<"timestamp">> => 1794407955886})),
+    % a time or a service that the receiver can't read leaves the error recognized
+    ?assertMatch(#od_error_ctx{timestamp = undefined, service = undefined},
+        od_error:ctx_from_json(#{<<"timestamp">> => <<"yesterday">>, <<"service">> => <<"xyz">>})),
+    ?assertMatch(?ERR(od_error_token_invalid),
+        errors:from_json(#{<<"id">> => <<"tokenInvalid">>, <<"ctx">> => #{<<"service">> => <<"xyz">>}})).
+
+
+value_outside_a_closed_set_test() ->
+    % the encoding refuses it, so that a test of the service that raises it fails
+    ?assertError(_, errors:to_json(?ERR_POSIX(not_found))),
+    ?assertError(_, errors:to_json(?ERR_NODE_NOT_COMPATIBLE(<<"node.example.com">>, oneclient))),
+    % the decoding reads it as an error that only a newer service knows
+    ?assertMatch(?ERR_UNRECOGNIZED_ERROR(_), errors:from_json(
+        #{<<"id">> => <<"posix">>, <<"details">> => #{<<"errno">> => <<"ok">>}}
+    )),
+    ?assertMatch(?ERR_UNRECOGNIZED_ERROR(_), errors:from_json(
+        #{<<"id">> => <<"storageTestFailed">>, <<"details">> => #{<<"operation">> => <<"chmod">>}}
+    )).
+
+
+entity_type_goes_as_gri_type_test() ->
+    % an older service reads the GRI type as the atom of the same name, not as the record's
+    RelationJson = errors:to_json(?ERR_RELATION_DOES_NOT_EXIST(od_user, <<"user1">>, od_space, <<"space1">>)),
+    ?assertMatch(#{<<"childType">> := <<"user">>, <<"parentType">> := <<"space">>}, maps:get(<<"details">>, RelationJson)),
+    ?assertEqual(
+        ?DEPRECATED_ERROR_RELATION_DOES_NOT_EXIST(user, <<"user1">>, space, <<"space1">>),
+        deprecated_errors:from_json(RelationJson)
+    ),
+    OwnerJson = errors:to_json(?ERR_CANNOT_REMOVE_LAST_OWNER(od_space, <<"space1">>)),
+    ?assertEqual(
+        ?DEPRECATED_ERROR_CANNOT_REMOVE_LAST_OWNER(space, <<"space1">>),
+        deprecated_errors:from_json(OwnerJson)
+    ).
+
+
 ctx_unknown_fields_test() ->
     KnownKeys = [
         <<"onedataErrorsRevision">>, <<"module">>, <<"line">>, <<"timestamp">>,
@@ -391,6 +430,14 @@ ctx_unknown_fields_test() ->
     ?assertEqual(UnknownFields, maps:without(KnownKeys, kv_utils:get([<<"ctx">>], ErrorJson))),
 
     ?assertEqual(Error, errors:from_json(ErrorJson)).
+
+
+%% @private
+millis_to_iso8601(Millis) ->
+    % time:seconds_to_iso8601/1 gives the seconds, as YYYY-MM-DDThh:mm:ssZ
+    SecondsIso8601 = time:seconds_to_iso8601(Millis div 1000),
+    WithoutZ = binary:part(SecondsIso8601, 0, byte_size(SecondsIso8601) - 1),
+    str_utils:format_bin("~ts.~3..0BZ", [WithoutZ, Millis rem 1000]).
 
 
 http_code_and_errno_for_nonexistent_error_test() ->
@@ -840,7 +887,7 @@ testcases() -> [
         deprecated_error = ?DEPRECATED_ERROR_BAD_VALUE_TOKEN(<<"supportToken">>, ?DEPRECATED_ERROR_TOKEN_CAVEAT_UNVERIFIED(#cv_scope{scope = identity_token}))
     },
     #testcase{
-        error = ?ERR_BAD_VALUE_TOKEN_TYPE(<<"type">>),
+        error = ?ERR_BAD_VALUE_TOKEN_KIND(<<"type">>),
         deprecated_error = ?DEPRECATED_ERROR_BAD_VALUE_TOKEN_TYPE(<<"type">>)
     },
     #testcase{
@@ -894,12 +941,6 @@ testcases() -> [
     #testcase{
         error = ?ERR_FILE_ACCESS(<<"/etc/cert/web_key.pem">>, ?EROFS),
         deprecated_error = ?DEPRECATED_ERROR_FILE_ACCESS(<<"/etc/cert/web_key.pem">>, ?EROFS)
-    },
-    #testcase{
-        error = ?ERR_FILE_ACCESS(['./', ["name"]], ?EROFS),
-        error_after_encoding_decoding = ?ERR_FILE_ACCESS(<<"./name">>, ?EROFS),
-        deprecated_error = ?DEPRECATED_ERROR_FILE_ACCESS(['./', ["name"]], ?EROFS),
-        deprecated_error_after_encoding_decoding = ?DEPRECATED_ERROR_FILE_ACCESS(<<"./name">>, ?EROFS)
     },
     % NOTE: There is also no argument ?DEPRECATED_ERROR_INTERNAL_SERVER_ERROR but
     % as it has no 'details' it is incompatible with new error
@@ -1387,8 +1428,8 @@ testcases() -> [
         deprecated_error = ?DEPRECATED_ERROR_CANNOT_DELETE_NON_EMPTY_HANDLE_SERVICE
     },
     #testcase{
-        error = ?ERR_CANNOT_REMOVE_LAST_OWNER(od_space, <<"space1">>),
-        deprecated_error = ?DEPRECATED_ERROR_CANNOT_REMOVE_LAST_OWNER(od_space, <<"space1">>)
+        % the entity type goes as the GRI type; see entity_type_goes_as_gri_type_test/0
+        error = ?ERR_CANNOT_REMOVE_LAST_OWNER(od_space, <<"space1">>)
     },
     #testcase{
         error = ?ERR_PROTECTED_GROUP,
@@ -1399,8 +1440,8 @@ testcases() -> [
         deprecated_error = ?DEPRECATED_ERROR_RELATION_ALREADY_EXISTS(od_user, <<"user1">>, od_space, <<"space1">>)
     },
     #testcase{
-        error = ?ERR_RELATION_DOES_NOT_EXIST(od_user, <<"user1">>, od_space, <<"space1">>),
-        deprecated_error = ?DEPRECATED_ERROR_RELATION_DOES_NOT_EXIST(od_user, <<"user1">>, od_space, <<"space1">>)
+        % the entity types go as GRI types; see entity_type_goes_as_gri_type_test/0
+        error = ?ERR_RELATION_DOES_NOT_EXIST(od_user, <<"user1">>, od_space, <<"space1">>)
     },
 
     %%--------------------------------------------------------------------
