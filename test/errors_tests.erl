@@ -359,7 +359,7 @@ ctx_test_() ->
                 <<"onedataErrorsRevision">> => od_error:onedata_errors_revision(),
                 <<"module">> => str_utils:to_binary(Module),
                 <<"line">> => Line,
-                <<"timestamp">> => millis_to_iso8601(CurrTime),
+                <<"timestamp">> => time:millis_to_iso8601(CurrTime),
                 <<"service">> => onedata:service_shortname(Service),
                 <<"serviceId">> => ServiceId,
                 <<"serviceDomain">> => ServiceDomain,
@@ -467,14 +467,6 @@ ctx_unknown_fields_test() ->
     ?assertEqual(UnknownFields, maps:without(KnownKeys, kv_utils:get([<<"ctx">>], ErrorJson))),
 
     ?assertEqual(Error, errors:from_json(ErrorJson)).
-
-
-%% @private
-millis_to_iso8601(Millis) ->
-    % time:seconds_to_iso8601/1 gives the seconds, as YYYY-MM-DDThh:mm:ssZ
-    SecondsIso8601 = time:seconds_to_iso8601(Millis div 1000),
-    WithoutZ = binary:part(SecondsIso8601, 0, byte_size(SecondsIso8601) - 1),
-    str_utils:format_bin("~ts.~3..0BZ", [WithoutZ, Millis rem 1000]).
 
 
 http_code_and_errno_for_nonexistent_error_test() ->
