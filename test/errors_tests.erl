@@ -403,6 +403,8 @@ value_outside_a_closed_set_test() ->
 
 
 entity_type_goes_as_gri_type_test() ->
+    % deprecated_errors, the error module of 21.02, stands in for a 25.x service: its generated
+    % modules read these two errors alike and write the same JSON text
     % an older service reads the GRI type as the atom of the same name, not as the record's
     RelationJson = errors:to_json(?ERR_RELATION_DOES_NOT_EXIST(od_user, <<"user1">>, od_space, <<"space1">>)),
     ?assertMatch(#{<<"childType">> := <<"user">>, <<"parentType">> := <<"space">>}, maps:get(<<"details">>, RelationJson)),
@@ -417,9 +419,10 @@ entity_type_goes_as_gri_type_test() ->
         ?DEPRECATED_ERROR_CANNOT_REMOVE_LAST_OWNER(space, <<"space1">>),
         deprecated_errors:from_json(OwnerJson)
     ),
-    % its encoder puts the atom as it is, which the JSON encoder writes as text
-    ?assertMatch(#{<<"details">> := #{<<"entityType">> := space}},
-        deprecated_errors:to_json(deprecated_errors:from_json(OwnerJson))).
+    % ...and passes the type on as the text of the same name
+    ?assertMatch(#{<<"details">> := #{<<"entityType">> := <<"space">>}}, json_utils:decode(
+        json_utils:encode(deprecated_errors:to_json(deprecated_errors:from_json(OwnerJson)))
+    )).
 
 
 record_type_from_an_older_service_is_unrecognized_test() ->
