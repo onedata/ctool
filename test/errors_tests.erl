@@ -378,11 +378,14 @@ ctx_test_() ->
     }.
 
 
-ctx_from_older_service_and_unknown_values_test() ->
+ctx_time_from_an_older_service_test() ->
     % a service older than 26.0 sends the time as milliseconds
     ?assertMatch(#od_error_ctx{timestamp = 1794407955886},
-        od_error:ctx_from_json(#{<<"timestamp">> => 1794407955886})),
-    % a time or a service that the receiver can't read leaves the error recognized
+        od_error:ctx_from_json(#{<<"timestamp">> => 1794407955886})).
+
+
+unknown_ctx_values_keep_the_error_recognized_test() ->
+    % a time or a service that the receiver can't read is left out
     ?assertMatch(#od_error_ctx{timestamp = undefined, service = undefined},
         od_error:ctx_from_json(#{<<"timestamp">> => <<"yesterday">>, <<"service">> => <<"xyz">>})),
     ?assertMatch(?ERR(od_error_token_invalid),
@@ -392,7 +395,8 @@ ctx_from_older_service_and_unknown_values_test() ->
 value_outside_a_closed_set_test() ->
     % the encoding refuses it, so that a test of the service that raises it fails
     ?assertError({not_a_posix_code, not_found}, errors:to_json(?ERR_POSIX(not_found))),
-    ?assertError(_, errors:to_json(?ERR_NODE_NOT_COMPATIBLE(<<"node.example.com">>, oneclient))),
+    ?assertError({case_clause, oneclient},
+        errors:to_json(?ERR_NODE_NOT_COMPATIBLE(<<"node.example.com">>, oneclient))),
     % the decoding reads it as an error that only a newer service knows
     ?assertMatch(?ERR_UNRECOGNIZED_ERROR(_), errors:from_json(
         #{<<"id">> => <<"posix">>, <<"details">> => #{<<"errno">> => <<"ok">>}}
@@ -402,27 +406,28 @@ value_outside_a_closed_set_test() ->
     )).
 
 
-entity_type_goes_as_gri_type_test() ->
-    % deprecated_errors, the error module of 21.02, stands in for a 25.x service: its generated
-    % modules read these two errors alike and write the same JSON text
-    % an older service reads the GRI type as the atom of the same name, not as the record's
-    RelationJson = errors:to_json(?ERR_RELATION_DOES_NOT_EXIST(od_user, <<"user1">>, od_space, <<"space1">>)),
-    ?assertMatch(#{<<"childType">> := <<"user">>, <<"parentType">> := <<"space">>}, maps:get(<<"details">>, RelationJson)),
+relation_does_not_exist_goes_with_gri_types_test() ->
+    Json = errors:to_json(?ERR_RELATION_DOES_NOT_EXIST(od_user, <<"user1">>, od_space, <<"space1">>)),
+    ?assertMatch(#{<<"details">> := #{<<"childType">> := <<"user">>, <<"parentType">> := <<"space">>}}, Json),
+    % deprecated_errors, the error module of 21.02, stands in for a 25.x service, whose
+    % generated module reads this error alike: it takes the GRI type for the atom of the same
+    % name, not for the record's, and can't pass the error on, since its encoder throws badGRI
+    OlderServiceError = deprecated_errors:from_json(Json),
     ?assertEqual(
         ?DEPRECATED_ERROR_RELATION_DOES_NOT_EXIST(user, <<"user1">>, space, <<"space1">>),
-        deprecated_errors:from_json(RelationJson)
+        OlderServiceError
     ),
-    % ...and can't pass it on: its encoder takes the atom for a record's and throws badGRI
-    ?assertThrow(?ERR_BAD_GRI, deprecated_errors:to_json(deprecated_errors:from_json(RelationJson))),
-    OwnerJson = errors:to_json(?ERR_CANNOT_REMOVE_LAST_OWNER(od_space, <<"space1">>)),
-    ?assertEqual(
-        ?DEPRECATED_ERROR_CANNOT_REMOVE_LAST_OWNER(space, <<"space1">>),
-        deprecated_errors:from_json(OwnerJson)
-    ),
-    % ...and passes the type on as the text of the same name
-    ?assertMatch(#{<<"details">> := #{<<"entityType">> := <<"space">>}}, json_utils:decode(
-        json_utils:encode(deprecated_errors:to_json(deprecated_errors:from_json(OwnerJson)))
-    )).
+    ?assertThrow(?ERR_BAD_GRI, deprecated_errors:to_json(OlderServiceError)).
+
+
+cannot_remove_last_owner_goes_with_a_gri_type_test() ->
+    Json = errors:to_json(?ERR_CANNOT_REMOVE_LAST_OWNER(od_space, <<"space1">>)),
+    % deprecated_errors stands in for a 25.x service, whose generated module reads this error
+    % alike and passes the type on as the text of the same name
+    OlderServiceError = deprecated_errors:from_json(Json),
+    ?assertEqual(?DEPRECATED_ERROR_CANNOT_REMOVE_LAST_OWNER(space, <<"space1">>), OlderServiceError),
+    ?assertMatch(#{<<"details">> := #{<<"entityType">> := <<"space">>}},
+        json_utils:decode(json_utils:encode(deprecated_errors:to_json(OlderServiceError)))).
 
 
 record_type_from_an_older_service_is_unrecognized_test() ->
@@ -1460,7 +1465,7 @@ testcases() -> [
         deprecated_error = ?DEPRECATED_ERROR_CANNOT_DELETE_NON_EMPTY_HANDLE_SERVICE
     },
     #testcase{
-        % the entity type goes as the GRI type; see entity_type_goes_as_gri_type_test/0
+        % the entity type goes as the GRI type; see cannot_remove_last_owner_goes_with_a_gri_type_test/0
         error = ?ERR_CANNOT_REMOVE_LAST_OWNER(od_space, <<"space1">>)
     },
     #testcase{
@@ -1472,7 +1477,7 @@ testcases() -> [
         deprecated_error = ?DEPRECATED_ERROR_RELATION_ALREADY_EXISTS(od_user, <<"user1">>, od_space, <<"space1">>)
     },
     #testcase{
-        % the entity types go as GRI types; see entity_type_goes_as_gri_type_test/0
+        % the entity types go as GRI types; see relation_does_not_exist_goes_with_gri_types_test/0
         error = ?ERR_RELATION_DOES_NOT_EXIST(od_user, <<"user1">>, od_space, <<"space1">>)
     },
 
