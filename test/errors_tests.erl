@@ -422,6 +422,17 @@ entity_type_goes_as_gri_type_test() ->
         deprecated_errors:to_json(deprecated_errors:from_json(OwnerJson))).
 
 
+record_type_from_an_older_service_is_unrecognized_test() ->
+    % an older Onezone sends the record's atom; a 26.0 service doesn't run with one
+    lists:foreach(fun(DeprecatedError) ->
+        Json = json_utils:decode(json_utils:encode(deprecated_errors:to_json(DeprecatedError))),
+        ?assertMatch(?ERR_UNRECOGNIZED_ERROR(_), errors:from_json(Json))
+    end, [
+        ?DEPRECATED_ERROR_RELATION_DOES_NOT_EXIST(od_user, <<"user1">>, od_space, <<"space1">>),
+        ?DEPRECATED_ERROR_CANNOT_REMOVE_LAST_OWNER(od_space, <<"space1">>)
+    ]).
+
+
 ctx_unknown_fields_test() ->
     KnownKeys = [
         <<"onedataErrorsRevision">>, <<"module">>, <<"line">>, <<"timestamp">>,
