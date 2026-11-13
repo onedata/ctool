@@ -391,7 +391,7 @@ ctx_from_older_service_and_unknown_values_test() ->
 
 value_outside_a_closed_set_test() ->
     % the encoding refuses it, so that a test of the service that raises it fails
-    ?assertError(_, errors:to_json(?ERR_POSIX(not_found))),
+    ?assertError({not_a_posix_code, not_found}, errors:to_json(?ERR_POSIX(not_found))),
     ?assertError(_, errors:to_json(?ERR_NODE_NOT_COMPATIBLE(<<"node.example.com">>, oneclient))),
     % the decoding reads it as an error that only a newer service knows
     ?assertMatch(?ERR_UNRECOGNIZED_ERROR(_), errors:from_json(

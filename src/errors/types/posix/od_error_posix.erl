@@ -34,7 +34,8 @@
 -spec to_json(t()) -> json_utils:json_map().
 to_json(?ERR_POSIX(ErrorCtx, Errno)) ->
     ErrnoJson = case errors:is_posix_code(Errno) of
-        true -> erlang:atom_to_binary(Errno, utf8)
+        true -> erlang:atom_to_binary(Errno, utf8);
+        false -> error({not_a_posix_code, Errno})
     end,
 
     #{
