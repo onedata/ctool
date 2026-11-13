@@ -491,9 +491,7 @@ timestamp_to_json(undefined) ->
     null;
 timestamp_to_json(Timestamp) ->
     % ISO 8601 in UTC, to the millisecond: 2026-11-12T15:31:13.482Z
-    list_to_binary(calendar:system_time_to_rfc3339(
-        Timestamp, [{unit, millisecond}, {offset, "Z"}]
-    )).
+    time:millis_to_iso8601(Timestamp).
 
 
 %% @private
@@ -503,7 +501,7 @@ timestamp_from_json(Timestamp) when is_integer(Timestamp) ->
     Timestamp;
 timestamp_from_json(Timestamp) when is_binary(Timestamp) ->
     try
-        calendar:rfc3339_to_system_time(binary_to_list(Timestamp), [{unit, millisecond}])
+        time:iso8601_to_millis(Timestamp)
     catch _:_ ->
         % a time it can't read leaves the error recognized, without its time
         undefined
@@ -533,7 +531,7 @@ format_csv(Values) ->
 
 -spec onedata_errors_revision() -> binary().
 onedata_errors_revision() ->
-    <<"8d8560ce">>.
+    <<"9f4fccdf">>.
 
 
 %%%===================================================================
