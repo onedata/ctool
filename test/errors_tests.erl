@@ -316,7 +316,7 @@ posix_http_code_test_() ->
 
         {?EINVAL, ?HTTP_400_BAD_REQUEST},
         {?ENODATA, ?HTTP_400_BAD_REQUEST},
-        {'Some error text', ?HTTP_400_BAD_REQUEST}
+        {?E2BIG, ?HTTP_400_BAD_REQUEST}
     ]).
 
 
