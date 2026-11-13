@@ -410,11 +410,16 @@ entity_type_goes_as_gri_type_test() ->
         ?DEPRECATED_ERROR_RELATION_DOES_NOT_EXIST(user, <<"user1">>, space, <<"space1">>),
         deprecated_errors:from_json(RelationJson)
     ),
+    % ...and can't pass it on: its encoder takes the atom for a record's and throws badGRI
+    ?assertThrow(?ERR_BAD_GRI, deprecated_errors:to_json(deprecated_errors:from_json(RelationJson))),
     OwnerJson = errors:to_json(?ERR_CANNOT_REMOVE_LAST_OWNER(od_space, <<"space1">>)),
     ?assertEqual(
         ?DEPRECATED_ERROR_CANNOT_REMOVE_LAST_OWNER(space, <<"space1">>),
         deprecated_errors:from_json(OwnerJson)
-    ).
+    ),
+    % its encoder puts the atom as it is, which the JSON encoder writes as text
+    ?assertMatch(#{<<"details">> := #{<<"entityType">> := space}},
+        deprecated_errors:to_json(deprecated_errors:from_json(OwnerJson))).
 
 
 ctx_unknown_fields_test() ->
