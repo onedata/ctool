@@ -125,6 +125,7 @@
     od_error_bad_value_not_allowed:t() |
     od_error_bad_value_not_in_range:t() |
     od_error_bad_value_octal:t() |
+    od_error_bad_value_octal_not_in_range:t() |
     od_error_bad_value_password:t() |
     od_error_bad_value_qos_parameters:t() |
     od_error_bad_value_string:t() |
@@ -531,7 +532,7 @@ format_csv(Values) ->
 
 -spec onedata_errors_revision() -> binary().
 onedata_errors_revision() ->
-    <<"9f4fccdf">>.
+    <<"cab3b61c">>.
 
 
 %%%===================================================================
