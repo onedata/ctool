@@ -75,6 +75,10 @@
         {logger_max_file_size, 52428800}, % 50 MiB
         {logger_max_file_no, 10},
 
+        % rotation of tls_server_alerts.log
+        {logger_tls_server_alerts_max_file_size, 52428800}, % 50 MiB
+        {logger_tls_server_alerts_max_file_no, 10},
+
         % logger formatter customization (see onedata_logger_formatter.erl)
         {logger_file_log_template, ["[", level, " ", time, " ", pid, "] ", msg, "\n"]},
         {logger_file_max_log_size, 102400}, % 100 KiB
@@ -107,6 +111,11 @@
         % An optional list of ciphers (as RFC strings, e.g. "TLS_RSA_PSK_WITH_RC4_128_SHA")
         % that will be blacklisted - subtracted from the ciphers acquired using the above envs.
         {ssl_blacklisted_server_ciphers, []},
+        % The `log_level` ssl option of server sockets. The ssl application logs every
+        % TLS alert (e.g. of a failed handshake) at the notice level - into tls_server_alerts.log
+        % only; set a higher level (e.g. error) to stop logging them at all.
+        % Available levels: none, all, emergency, alert, critical, error, warning, notice, info, debug
+        {ssl_server_log_level, notice},
 
 
         %% ===================================================================

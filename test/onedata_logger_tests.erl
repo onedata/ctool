@@ -14,6 +14,11 @@
 -include_lib("eunit/include/eunit.hrl").
 -include("test/test_utils.hrl").
 
+-export([log/2]).
+
+-define(TLS_PROBE_TIMEOUT, 5000).
+-define(NO_FURTHER_LOGS_TIMEOUT, 500).
+
 main_test_() ->
     {setup,
         fun() ->
@@ -218,5 +223,149 @@ autoformatter_test() ->
         )
     ),
     ?error(?autoformat_with_msg("Test message, no args.", [Atom, Bool, Integer, Float])).
+
+
+tls_server_alert_test_() ->
+    [
+        {"TLS server alerts are routed only to the dedicated handler",
+            {timeout, 60, fun tls_server_alerts_are_routed_to_dedicated_handler/0}},
+        {"ssl_server_log_level above notice silences TLS server alerts",
+            {timeout, 60, fun ssl_server_log_level_silences_tls_server_alerts/0}}
+    ].
+
+
+tls_server_alerts_are_routed_to_dedicated_handler() ->
+    with_tls_alert_capture(fun(Port) ->
+        send_plain_http_to_tls_port(Port),
+        ?assertMatch(
+            {error, {tls_alert, {no_application_protocol, _}}},
+            connect_with_unknown_alpn(Port)
+        ),
+        CapturedLogs = collect_captured_logs(),
+
+        MatchedLogs = [LogEvent || {matched, LogEvent} <- CapturedLogs],
+        ?assertEqual(2, length(MatchedLogs)),
+        ?assert(lists:all(fun(LogEvent) -> is_tls_alert_report(LogEvent, server) end, MatchedLogs)),
+
+        PassedLogs = [LogEvent || {passed, LogEvent} <- CapturedLogs],
+        ?assertEqual([], [LogEvent || LogEvent <- PassedLogs, is_tls_alert_report(LogEvent, server)]),
+        ?assertNotEqual([], [LogEvent || LogEvent <- PassedLogs, is_tls_alert_report(LogEvent, client)])
+    end).
+
+
+ssl_server_log_level_silences_tls_server_alerts() ->
+    PrevServerLogLevel = ssl_utils:server_log_level(),
+    ctool:set_env(ssl_server_log_level, error),
+    try
+        with_tls_alert_capture(fun(Port) ->
+            send_plain_http_to_tls_port(Port),
+            CapturedLogs = collect_captured_logs(),
+            ?assertEqual([], [LogEvent || {_, LogEvent} <- CapturedLogs, is_tls_alert_report(LogEvent, server)])
+        end)
+    after
+        ctool:set_env(ssl_server_log_level, PrevServerLogLevel)
+    end.
+
+
+%% logger handler callback - forwards the log events to the test process
+log(LogEvent, #{config := #{test_pid := TestPid, tag := Tag}}) ->
+    TestPid ! {Tag, LogEvent}.
+
+
+with_tls_alert_capture(TestFun) ->
+    {ok, _} = application:ensure_all_started(ssl),
+    PrevLoglevel = onedata_logger:get_current_loglevel(),
+    try
+        ok = onedata_logger:set_loglevel(notice),
+        % matched gets what tls_server_alerts.log would get, passed - what the generic handlers would get
+        ok = add_capture_handler(test_tls_alerts_matched, matched, stop, log),
+        ok = add_capture_handler(test_tls_alerts_passed, passed, log, stop),
+        with_tls_listener(TestFun)
+    after
+        % the result is not matched, as the setup may have failed before adding the handler
+        logger:remove_handler(test_tls_alerts_matched),
+        logger:remove_handler(test_tls_alerts_passed),
+        ok = onedata_logger:set_loglevel(PrevLoglevel)
+    end.
+
+
+add_capture_handler(HandlerId, Tag, FilterDefault, FilterAction) ->
+    logger:add_handler(HandlerId, ?MODULE, #{
+        config => #{test_pid => self(), tag => Tag},
+        filter_default => FilterDefault,
+        filters => [{tls_server_alert, {fun onedata_logger:filter_tls_server_alert/2, FilterAction}}]
+    }).
+
+
+with_tls_listener(TestFun) ->
+    {ListenSocket, Port} = start_tls_listener(),
+    try
+        TestFun(Port)
+    after
+        ssl:close(ListenSocket)
+    end.
+
+
+% mirrors the TLS options of gui:build_ranch_opts/1 that matter for the alerts
+start_tls_listener() ->
+    #{server_config := ServerCertOpts} = public_key:pkix_test_data(#{
+        server_chain => #{root => [], intermediates => [], peer => []},
+        client_chain => #{root => [], intermediates => [], peer => []}
+    }),
+    {ok, ListenSocket} = ssl:listen(0, [
+        {reuseaddr, true},
+        {alpn_preferred_protocols, [<<"h2">>, <<"http/1.1">>]},
+        {log_level, ssl_utils:server_log_level()}
+        | ServerCertOpts
+    ]),
+    {ok, {_, Port}} = ssl:sockname(ListenSocket),
+    spawn_link(fun() -> accept_tls_connections(ListenSocket) end),
+    {ListenSocket, Port}.
+
+
+accept_tls_connections(ListenSocket) ->
+    case ssl:transport_accept(ListenSocket) of
+        {ok, Socket} ->
+            spawn(fun() -> ssl:handshake(Socket, ?TLS_PROBE_TIMEOUT) end),
+            accept_tls_connections(ListenSocket);
+        {error, _} ->
+            ok
+    end.
+
+
+send_plain_http_to_tls_port(Port) ->
+    {ok, Socket} = gen_tcp:connect("localhost", Port, [binary, {active, false}]),
+    ok = gen_tcp:send(Socket, <<"GET / HTTP/1.1\r\nHost: localhost\r\n\r\n">>),
+    % the server answers with an alert and closes the connection
+    await_closed_by_peer(Socket).
+
+
+await_closed_by_peer(Socket) ->
+    case gen_tcp:recv(Socket, 0, ?TLS_PROBE_TIMEOUT) of
+        {ok, _} -> await_closed_by_peer(Socket);
+        {error, closed} -> ok
+    end.
+
+
+connect_with_unknown_alpn(Port) ->
+    ssl:connect("localhost", Port, [
+        {verify, verify_none},
+        {alpn_advertised_protocols, [<<"unknown">>]}
+    ], ?TLS_PROBE_TIMEOUT).
+
+
+collect_captured_logs() ->
+    receive
+        {Tag, LogEvent} when Tag =:= matched orelse Tag =:= passed ->
+            [{Tag, LogEvent} | collect_captured_logs()]
+    after ?NO_FURTHER_LOGS_TIMEOUT ->
+        []
+    end.
+
+
+is_tls_alert_report(#{msg := {report, #{alerter := _, alert := _, role := Role}}}, ExpectedRole) when Role =:= ExpectedRole ->
+    true;
+is_tls_alert_report(_LogEvent, _ExpectedRole) ->
+    false.
 
 -endif.
