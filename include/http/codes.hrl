@@ -1,6 +1,6 @@
 %%%-------------------------------------------------------------------
 %%% @author Lukasz Opiola
-%%% @copyright (C) 2019 ACK CYFRONET AGH
+%%% @copyright (C) 2019 Onedata (onedata.org)
 %%% This software is released under the MIT license
 %%% cited in 'LICENSE.txt'.
 %%% @end
@@ -47,5 +47,6 @@
 -define(HTTP_500_INTERNAL_SERVER_ERROR, 500).
 -define(HTTP_501_NOT_IMPLEMENTED, 501).
 -define(HTTP_503_SERVICE_UNAVAILABLE, 503).
+-define(HTTP_507_INSUFFICIENT_STORAGE, 507).
 
 -endif.
