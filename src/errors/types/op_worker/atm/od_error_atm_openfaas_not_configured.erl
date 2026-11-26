@@ -37,7 +37,7 @@ to_json(?ERR_ATM_OPENFAAS_NOT_CONFIGURED(ErrorCtx)) ->
         <<"id">> => ?ERR_ATM_OPENFAAS_NOT_CONFIGURED_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
         <<"description">> => <<"No OpenFaaS service is configured.">>,
-        <<"hint">> => <<"Configure an OpenFaaS service for this Oneprovider.">>
+        <<"hint">> => <<"Ask the Oneprovider's administrators to configure an OpenFaaS service.">>
     }.
 
 

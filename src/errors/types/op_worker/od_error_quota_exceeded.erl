@@ -48,9 +48,9 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_QUOTA_EXCEEDED_ID}) ->
     ?ERR_QUOTA_EXCEEDED(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
+-spec to_http_code(t()) -> ?HTTP_507_INSUFFICIENT_STORAGE.
 to_http_code(_) ->
-    ?HTTP_409_CONFLICT.
+    ?HTTP_507_INSUFFICIENT_STORAGE.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
