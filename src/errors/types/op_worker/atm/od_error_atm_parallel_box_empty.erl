@@ -58,9 +58,9 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_ATM_PARALLEL_BOX_EMPTY_ID}) ->
     ?ERR_ATM_PARALLEL_BOX_EMPTY(ErrorCtx, AtmParallelBoxSchemaId).
 
 
--spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
+-spec to_http_code(t()) -> ?HTTP_501_NOT_IMPLEMENTED.
 to_http_code(_) ->
-    ?HTTP_409_CONFLICT.
+    ?HTTP_501_NOT_IMPLEMENTED.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.

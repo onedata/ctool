@@ -62,9 +62,9 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_STORAGE_IMPORT_NOT_SUPPORTED_ID}) ->
     ?ERR_STORAGE_IMPORT_NOT_SUPPORTED(ErrorCtx, StorageId, ObjectStorages).
 
 
--spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
+-spec to_http_code(t()) -> ?HTTP_501_NOT_IMPLEMENTED.
 to_http_code(_) ->
-    ?HTTP_409_CONFLICT.
+    ?HTTP_501_NOT_IMPLEMENTED.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.

@@ -43,7 +43,7 @@ to_json(?ERR_FILE_ACCESS(ErrorCtx, Path, Errno)) ->
             <<"errno">> => ErrnoJson
         },
         <<"description">> => od_error:format_description(
-            "Could not access the file \"~ts\": ~ts.",
+            "Could not access the file \"~ts\": POSIX error \"~ts\".",
             [Path, ErrnoJson]
         )
     }.
