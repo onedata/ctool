@@ -37,7 +37,7 @@ to_json(?ERR_CANNOT_DELETE_NON_EMPTY_HANDLE_SERVICE(ErrorCtx)) ->
         <<"id">> => ?ERR_CANNOT_DELETE_NON_EMPTY_HANDLE_SERVICE_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
         <<"description">> => <<"Cannot delete the handle service because it still has registered handles.">>,
-        <<"hint">> => <<"Delete its handles first, keeping in mind that Public Data records are meant to be persistent.">>
+        <<"hint">> => <<"Delete all handles of the handle service first. WARNING: Public Data records are meant to be persistent.">>
     }.
 
 
