@@ -1,6 +1,6 @@
 %%%-------------------------------------------------------------------
 %%% @author Lukasz Opiola
-%%% @copyright (C) 2013 ACK CYFRONET AGH
+%%% @copyright (C) 2013 Onedata (onedata.org)
 %%% This software is released under the MIT license
 %%% cited in 'LICENSE.txt'.
 %%% @end
@@ -86,6 +86,24 @@ logger_interfacing_test_() ->
             }
         ]
     }.
+
+
+internal_server_error_report_keeps_a_tilde_test() ->
+    meck:new(onedata_logger, [passthrough]),
+    meck:expect(onedata_logger, should_log, fun(_Loglevel) -> true end),
+    meck:expect(onedata_logger, log, fun(_Loglevel, _Metadata, Log) ->
+        self() ! {logged, lists:flatten(Log)},
+        ok
+    end),
+    try
+        % such as a page that a remote server answered with
+        Details = <<"<p>~bob's page</p>">>,
+        ?assertMatch(?ERR_INTERNAL_SERVER_ERROR(_), ?report_internal_server_error("answer: ~ts", [Details])),
+        Log = receive {logged, Logged} -> Logged after 0 -> no_log end,
+        ?assertNotEqual(nomatch, string:find(Log, "answer: <p>~bob's page</p>"))
+    after
+        meck:unload(onedata_logger)
+    end.
 
 
 % makes sure the ?autoformat macro works with different kinds of inputs;

@@ -33,19 +33,18 @@
 
 -spec to_json(t()) -> json_utils:json_map().
 to_json(?ERR_FILE_ACCESS(ErrorCtx, Path, Errno)) ->
-    PathJson = str_utils:to_binary(filename:flatten(Path)),
     ErrnoJson = erlang:atom_to_binary(Errno, utf8),
 
     #{
         <<"id">> => ?ERR_FILE_ACCESS_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
         <<"details">> => #{
-            <<"path">> => PathJson,
+            <<"path">> => Path,
             <<"errno">> => ErrnoJson
         },
         <<"description">> => od_error:format_description(
             "Could not access the file \"~ts\": POSIX error \"~ts\".",
-            [PathJson, ErrnoJson]
+            [Path, ErrnoJson]
         )
     }.
 

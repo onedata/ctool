@@ -291,6 +291,9 @@
 -define(ERR_BAD_VALUE_OCTAL(Key), ?ERR(?ERR_BAD_VALUE_OCTAL_TYPE, {Key})).
 -define(ERR_BAD_VALUE_OCTAL(ErrorCtx, Key), ?ERR(?ERR_BAD_VALUE_OCTAL_TYPE, {Key}, ErrorCtx)).
 
+-define(ERR_BAD_VALUE_OCTAL_NOT_IN_RANGE(Key, Low, High), ?ERR(?ERR_BAD_VALUE_OCTAL_NOT_IN_RANGE_TYPE, {Key, Low, High})).
+-define(ERR_BAD_VALUE_OCTAL_NOT_IN_RANGE(ErrorCtx, Key, Low, High), ?ERR(?ERR_BAD_VALUE_OCTAL_NOT_IN_RANGE_TYPE, {Key, Low, High}, ErrorCtx)).
+
 -define(ERR_BAD_VALUE_PASSWORD, ?ERR(?ERR_BAD_VALUE_PASSWORD_TYPE)).
 -define(ERR_BAD_VALUE_PASSWORD(ErrorCtx), ?ERR(?ERR_BAD_VALUE_PASSWORD_TYPE, undefined, ErrorCtx)).
 
@@ -309,8 +312,8 @@
 -define(ERR_BAD_VALUE_TOKEN(Key, TokenError), ?ERR(?ERR_BAD_VALUE_TOKEN_TYPE, {Key, TokenError})).
 -define(ERR_BAD_VALUE_TOKEN(ErrorCtx, Key, TokenError), ?ERR(?ERR_BAD_VALUE_TOKEN_TYPE, {Key, TokenError}, ErrorCtx)).
 
--define(ERR_BAD_VALUE_TOKEN_TYPE(Key), ?ERR(?ERR_BAD_VALUE_TOKEN_TYPE_TYPE, {Key})).
--define(ERR_BAD_VALUE_TOKEN_TYPE(ErrorCtx, Key), ?ERR(?ERR_BAD_VALUE_TOKEN_TYPE_TYPE, {Key}, ErrorCtx)).
+-define(ERR_BAD_VALUE_TOKEN_KIND(Key), ?ERR(?ERR_BAD_VALUE_TOKEN_KIND_TYPE, {Key})).
+-define(ERR_BAD_VALUE_TOKEN_KIND(ErrorCtx, Key), ?ERR(?ERR_BAD_VALUE_TOKEN_KIND_TYPE, {Key}, ErrorCtx)).
 
 -define(ERR_BAD_VALUE_TOO_HIGH(Key, Limit), ?ERR(?ERR_BAD_VALUE_TOO_HIGH_TYPE, {Key, Limit})).
 -define(ERR_BAD_VALUE_TOO_HIGH(ErrorCtx, Key, Limit), ?ERR(?ERR_BAD_VALUE_TOO_HIGH_TYPE, {Key, Limit}, ErrorCtx)).

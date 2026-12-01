@@ -33,29 +33,45 @@
 
 -spec to_json(t()) -> json_utils:json_map().
 to_json(?ERR_STORAGE_TEST_FAILED(ErrorCtx, Operation)) ->
+    OperationJson = case Operation of
+        access -> <<"access">>;
+        create -> <<"create">>;
+        write -> <<"write">>;
+        read -> <<"read">>;
+        remove -> <<"remove">>
+    end,
+
     #{
         <<"id">> => ?ERR_STORAGE_TEST_FAILED_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"details">> => #{<<"operation">> => str_utils:to_binary(Operation)},
+        <<"details">> => #{
+            <<"operation">> => OperationJson
+        },
         <<"description">> => od_error:format_description(
-            "Storage diagnostics failed on the \"~ts\" test. More information can be found in the logs.",
-            [Operation]
-        )
+            "The storage diagnostics failed on the \"~ts\" test.",
+            [OperationJson]
+        ),
+        <<"hint">> => <<"Check the storage backend's parameters and the Oneprovider logs for the cause.">>
     }.
 
 
 -spec from_json(json_utils:json_map()) -> t().
-from_json(ErrorJson = #{<<"id">> := ?ERR_STORAGE_TEST_FAILED_ID, <<"details">> := #{<<"operation">> := Operation}}) when
-    Operation == <<"access">>;
-    Operation == <<"create">>;
-    Operation == <<"write">>;
-    Operation == <<"read">>;
-    Operation == <<"remove">>
-->
-    ErrorCtxJson = maps:get(<<"ctx">>, ErrorJson, #{}),
+from_json(OdErrorJson = #{<<"id">> := ?ERR_STORAGE_TEST_FAILED_ID}) ->
+    ErrorCtxJson = maps:get(<<"ctx">>, OdErrorJson, #{}),
     ErrorCtx = od_error:ctx_from_json(ErrorCtxJson),
 
-    ?ERR_STORAGE_TEST_FAILED(ErrorCtx, binary_to_atom(Operation, utf8)).
+    DetailsJson = maps:get(<<"details">>, OdErrorJson),
+
+    OperationJson = maps:get(<<"operation">>, DetailsJson),
+    Operation = case OperationJson of
+        <<"access">> -> access;
+        <<"create">> -> create;
+        <<"write">> -> write;
+        <<"read">> -> read;
+        <<"remove">> -> remove
+    end,
+
+    ?ERR_STORAGE_TEST_FAILED(ErrorCtx, Operation).
 
 
 -spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.

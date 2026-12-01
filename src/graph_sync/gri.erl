@@ -1,6 +1,6 @@
 %%%-------------------------------------------------------------------
 %%% @author Lukasz Opiola
-%%% @copyright (C) 2019 ACK CYFRONET AGH
+%%% @copyright (C) 2019 Onedata (onedata.org)
 %%% This software is released under the MIT license
 %%% cited in 'LICENSE.txt'.
 %%% @end
@@ -46,7 +46,8 @@
 | op_atm_task_execution | op_atm_workflow_execution
 | op_atm_workflow_schema | op_atm_workflow_schema_snapshot
 | op_dataset | op_file | op_group | op_handle | op_handle_service
-| op_metrics | op_provider | op_qos | op_share | op_space | op_transfer | op_user.
+| op_metrics | op_provider | op_qos | op_share | op_space | op_storage
+| op_transfer | op_user.
 
 -type entity_type_pattern() :: '*' | entity_type().
 

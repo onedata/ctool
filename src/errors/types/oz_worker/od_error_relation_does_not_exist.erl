@@ -32,25 +32,23 @@
 
 
 -spec to_json(t()) -> json_utils:json_map().
-to_json(?ERR_RELATION_DOES_NOT_EXIST(ErrorCtx, ChType, ChId, ParType, ParId)) ->
-    RelationToString = case {ChType, ParType} of
-        {od_space, od_provider} -> <<"is not supported by">>;
-        {_, _} -> <<"is not a member of">>
-    end,
+to_json(?ERR_RELATION_DOES_NOT_EXIST(ErrorCtx, ChildType, ChildId, ParentType, ParentId)) ->
+    ChildTypeJson = gri:serialize_type(ChildType),
+    ParentTypeJson = gri:serialize_type(ParentType),
+
     #{
         <<"id">> => ?ERR_RELATION_DOES_NOT_EXIST_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
         <<"details">> => #{
-            <<"childType">> => ChType,
-            <<"childId">> => ChId,
-            <<"parentType">> => ParType,
-            <<"parentId">> => ParId
+            <<"childType">> => ChildTypeJson,
+            <<"childId">> => ChildId,
+            <<"parentType">> => ParentTypeJson,
+            <<"parentId">> => ParentId
         },
-        <<"description">> => od_error:format_description("The relation does not exist: ~ts:~ts ~ts ~ts:~ts.", [
-            gri:serialize_type(ChType), ChId,
-            RelationToString,
-            gri:serialize_type(ParType), ParId
-        ])
+        <<"description">> => od_error:format_description(
+            "The relation does not exist: ~ts:~ts is not a member of ~ts:~ts.",
+            [ChildTypeJson, ChildId, ParentTypeJson, ParentId]
+        )
     }.
 
 
@@ -62,10 +60,10 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_RELATION_DOES_NOT_EXIST_ID}) ->
     DetailsJson = maps:get(<<"details">>, OdErrorJson),
 
     ChildTypeJson = maps:get(<<"childType">>, DetailsJson),
-    ChildType = erlang:binary_to_existing_atom(ChildTypeJson, utf8),
+    ChildType = gri:deserialize_type(ChildTypeJson),
     ChildId = maps:get(<<"childId">>, DetailsJson),
     ParentTypeJson = maps:get(<<"parentType">>, DetailsJson),
-    ParentType = erlang:binary_to_existing_atom(ParentTypeJson, utf8),
+    ParentType = gri:deserialize_type(ParentTypeJson),
     ParentId = maps:get(<<"parentId">>, DetailsJson),
 
     ?ERR_RELATION_DOES_NOT_EXIST(ErrorCtx, ChildType, ChildId, ParentType, ParentId).

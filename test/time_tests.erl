@@ -1,6 +1,6 @@
 %%%--------------------------------------------------------------------
 %%% @author Lukasz Opiola
-%%% @copyright (C) 2020 ACK CYFRONET AGH
+%%% @copyright (C) 2020 Onedata (onedata.org)
 %%% This software is released under the MIT license
 %%% cited in 'LICENSE.txt'.
 %%% @end
@@ -51,6 +51,24 @@ specific_conversion_test() ->
 
     ?assertEqual(SecondsMidnight, time:iso8601_to_seconds(Iso8601DateOnly)),
     ?assertEqual(DateTimeMidnight, time:iso8601_to_datetime(Iso8601DateOnly)).
+
+
+millis_conversion_test() ->
+    Millis = 1600956903482,
+    Iso8601 = <<"2020-09-24T14:15:03.482Z">>,
+
+    ?assertEqual(Iso8601, time:millis_to_iso8601(Millis)),
+    ?assertEqual(Millis, time:iso8601_to_millis(Iso8601)),
+
+    ?assertEqual(<<"2020-09-24T14:15:03.000Z">>, time:millis_to_iso8601(1600956903000)),
+    ?assertEqual(1600956903000, time:iso8601_to_millis(<<"2020-09-24T14:15:03Z">>)),
+    ?assertEqual(Millis, time:iso8601_to_millis(<<"2020-09-24T16:15:03.482+02:00">>)).
+
+
+text_without_a_time_and_an_offset_does_not_convert_to_millis_test() ->
+    ?assertError(_, time:iso8601_to_millis(<<"2020-09-24">>)),
+    ?assertError(_, time:iso8601_to_millis(<<"2020-09-24T14:15:03">>)),
+    ?assertError(_, time:iso8601_to_millis(<<"yesterday">>)).
 
 
 -endif.
