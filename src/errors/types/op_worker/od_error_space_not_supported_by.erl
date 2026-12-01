@@ -41,9 +41,10 @@ to_json(?ERR_SPACE_NOT_SUPPORTED_BY(ErrorCtx, SpaceId, ProviderId)) ->
             <<"providerId">> => ProviderId
         },
         <<"description">> => od_error:format_description(
-            "Specified space: \"~ts\" is not supported by provider \"~ts\".",
+            "The space \"~ts\" is not supported by the Oneprovider \"~ts\".",
             [SpaceId, ProviderId]
-        )
+        ),
+        <<"hint">> => <<"If the space exists, send the request to a Oneprovider that supports it.">>
     }.
 
 
@@ -60,11 +61,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_SPACE_NOT_SUPPORTED_BY_ID}) ->
     ?ERR_SPACE_NOT_SUPPORTED_BY(ErrorCtx, SpaceId, ProviderId).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_404_NOT_FOUND.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_404_NOT_FOUND.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    {true, ?EINVAL}.
+    {true, ?ENOENT}.

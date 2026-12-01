@@ -36,7 +36,7 @@ to_json(?ERR_BAD_GRI(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_BAD_GRI_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"GraphSync error: provided GRI (Graph Resource Identifier) is invalid.">>
+        <<"description">> => <<"The graph resource identifier (GRI) is not valid.">>
     }.
 
 

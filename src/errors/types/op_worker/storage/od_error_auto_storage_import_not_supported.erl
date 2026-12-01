@@ -45,7 +45,7 @@ to_json(?ERR_AUTO_STORAGE_IMPORT_NOT_SUPPORTED(ErrorCtx, StorageId, SupportedSto
             <<"supportedObjectStorages">> => SupportedObjectStorages
         },
         <<"description">> => od_error:format_description(
-            "Cannot configure auto storage import on the storage backend \"~ts\".  This operation requires any of: [~ts] storage backend with canonical path type and for object storage (any of: ~ts), it requires the block size set to 0.",
+            "Cannot configure auto storage import on the storage backend \"~ts\": it requires one of the storage types ~ts with the canonical path type, and for an object storage (~ts) a block size of 0.",
             [StorageId, SupportedStoragesPrint, SupportedObjectStoragesPrint]
         )
     }.
@@ -65,11 +65,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_AUTO_STORAGE_IMPORT_NOT_SUPPORTED_ID}
     ?ERR_AUTO_STORAGE_IMPORT_NOT_SUPPORTED(ErrorCtx, StorageId, SupportedStorages, SupportedObjectStorages).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_501_NOT_IMPLEMENTED.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_501_NOT_IMPLEMENTED.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    {true, ?EINVAL}.
+    {true, ?ENOTSUP}.

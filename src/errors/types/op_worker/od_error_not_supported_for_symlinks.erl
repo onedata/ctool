@@ -47,11 +47,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_NOT_SUPPORTED_FOR_SYMLINKS_ID}) ->
     ?ERR_NOT_SUPPORTED_FOR_SYMLINKS(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_501_NOT_IMPLEMENTED.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_501_NOT_IMPLEMENTED.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    {true, ?EINVAL}.
+    {true, ?ENOTSUP}.

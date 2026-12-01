@@ -36,7 +36,8 @@ to_json(?ERR_UNREGISTERED_ONEPROVIDER(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_UNREGISTERED_ONEPROVIDER_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"This Oneprovider service is not registered in any Onezone service.">>
+        <<"description">> => <<"This Oneprovider service is not registered in any Onezone service.">>,
+        <<"hint">> => <<"Register this Oneprovider in a Onezone service using Onepanel.">>
     }.
 
 
@@ -47,11 +48,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_UNREGISTERED_ONEPROVIDER_ID}) ->
     ?ERR_UNREGISTERED_ONEPROVIDER(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_503_SERVICE_UNAVAILABLE.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_503_SERVICE_UNAVAILABLE.
+    ?HTTP_409_CONFLICT.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    {true, ?EAGAIN}.
+    {true, ?EPERM}.

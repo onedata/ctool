@@ -98,9 +98,6 @@
 -define(ERR_FORBIDDEN, ?ERR(?ERR_FORBIDDEN_TYPE)).
 -define(ERR_FORBIDDEN(ErrorCtx), ?ERR(?ERR_FORBIDDEN_TYPE, undefined, ErrorCtx)).
 
--define(ERR_FORBIDDEN_WITH_HINT(Hint), ?ERR(?ERR_FORBIDDEN_WITH_HINT_TYPE, {Hint})).
--define(ERR_FORBIDDEN_WITH_HINT(ErrorCtx, Hint), ?ERR(?ERR_FORBIDDEN_WITH_HINT_TYPE, {Hint}, ErrorCtx)).
-
 -define(ERR_UNAUTHORIZED(AuthError), ?ERR(?ERR_UNAUTHORIZED_TYPE, {AuthError})).
 -define(ERR_UNAUTHORIZED(ErrorCtx, AuthError), ?ERR(?ERR_UNAUTHORIZED_TYPE, {AuthError}, ErrorCtx)).
 
@@ -294,6 +291,9 @@
 -define(ERR_BAD_VALUE_OCTAL(Key), ?ERR(?ERR_BAD_VALUE_OCTAL_TYPE, {Key})).
 -define(ERR_BAD_VALUE_OCTAL(ErrorCtx, Key), ?ERR(?ERR_BAD_VALUE_OCTAL_TYPE, {Key}, ErrorCtx)).
 
+-define(ERR_BAD_VALUE_OCTAL_NOT_IN_RANGE(Key, Low, High), ?ERR(?ERR_BAD_VALUE_OCTAL_NOT_IN_RANGE_TYPE, {Key, Low, High})).
+-define(ERR_BAD_VALUE_OCTAL_NOT_IN_RANGE(ErrorCtx, Key, Low, High), ?ERR(?ERR_BAD_VALUE_OCTAL_NOT_IN_RANGE_TYPE, {Key, Low, High}, ErrorCtx)).
+
 -define(ERR_BAD_VALUE_PASSWORD, ?ERR(?ERR_BAD_VALUE_PASSWORD_TYPE)).
 -define(ERR_BAD_VALUE_PASSWORD(ErrorCtx), ?ERR(?ERR_BAD_VALUE_PASSWORD_TYPE, undefined, ErrorCtx)).
 
@@ -312,8 +312,8 @@
 -define(ERR_BAD_VALUE_TOKEN(Key, TokenError), ?ERR(?ERR_BAD_VALUE_TOKEN_TYPE, {Key, TokenError})).
 -define(ERR_BAD_VALUE_TOKEN(ErrorCtx, Key, TokenError), ?ERR(?ERR_BAD_VALUE_TOKEN_TYPE, {Key, TokenError}, ErrorCtx)).
 
--define(ERR_BAD_VALUE_TOKEN_TYPE(Key), ?ERR(?ERR_BAD_VALUE_TOKEN_TYPE_TYPE, {Key})).
--define(ERR_BAD_VALUE_TOKEN_TYPE(ErrorCtx, Key), ?ERR(?ERR_BAD_VALUE_TOKEN_TYPE_TYPE, {Key}, ErrorCtx)).
+-define(ERR_BAD_VALUE_TOKEN_KIND(Key), ?ERR(?ERR_BAD_VALUE_TOKEN_KIND_TYPE, {Key})).
+-define(ERR_BAD_VALUE_TOKEN_KIND(ErrorCtx, Key), ?ERR(?ERR_BAD_VALUE_TOKEN_KIND_TYPE, {Key}, ErrorCtx)).
 
 -define(ERR_BAD_VALUE_TOO_HIGH(Key, Limit), ?ERR(?ERR_BAD_VALUE_TOO_HIGH_TYPE, {Key, Limit})).
 -define(ERR_BAD_VALUE_TOO_HIGH(ErrorCtx, Key, Limit), ?ERR(?ERR_BAD_VALUE_TOO_HIGH_TYPE, {Key, Limit}, ErrorCtx)).
@@ -548,9 +548,6 @@
 -define(ERR_ATM_TASK_EXECUTION_INITIATION_FAILED(AtmTaskSchemaId, SpecificError), ?ERR(?ERR_ATM_TASK_EXECUTION_INITIATION_FAILED_TYPE, {AtmTaskSchemaId, SpecificError})).
 -define(ERR_ATM_TASK_EXECUTION_INITIATION_FAILED(ErrorCtx, AtmTaskSchemaId, SpecificError), ?ERR(?ERR_ATM_TASK_EXECUTION_INITIATION_FAILED_TYPE, {AtmTaskSchemaId, SpecificError}, ErrorCtx)).
 
--define(ERR_ATM_TASK_EXECUTION_STOPPED, ?ERR(?ERR_ATM_TASK_EXECUTION_STOPPED_TYPE)).
--define(ERR_ATM_TASK_EXECUTION_STOPPED(ErrorCtx), ?ERR(?ERR_ATM_TASK_EXECUTION_STOPPED_TYPE, undefined, ErrorCtx)).
-
 -define(ERR_ATM_TASK_RESULT_DISPATCH_FAILED(AtmStoreSchemaId, SpecificError), ?ERR(?ERR_ATM_TASK_RESULT_DISPATCH_FAILED_TYPE, {AtmStoreSchemaId, SpecificError})).
 -define(ERR_ATM_TASK_RESULT_DISPATCH_FAILED(ErrorCtx, AtmStoreSchemaId, SpecificError), ?ERR(?ERR_ATM_TASK_RESULT_DISPATCH_FAILED_TYPE, {AtmStoreSchemaId, SpecificError}, ErrorCtx)).
 
@@ -559,9 +556,6 @@
 
 -define(ERR_ATM_TASK_RESULT_MISSING(MissingResultName, ReceivedResultNames), ?ERR(?ERR_ATM_TASK_RESULT_MISSING_TYPE, {MissingResultName, ReceivedResultNames})).
 -define(ERR_ATM_TASK_RESULT_MISSING(ErrorCtx, MissingResultName, ReceivedResultNames), ?ERR(?ERR_ATM_TASK_RESULT_MISSING_TYPE, {MissingResultName, ReceivedResultNames}, ErrorCtx)).
-
--define(ERR_ATM_UNSUPPORTED_DATA_TYPE(Type, Allowed), ?ERR(?ERR_ATM_UNSUPPORTED_DATA_TYPE_TYPE, {Type, Allowed})).
--define(ERR_ATM_UNSUPPORTED_DATA_TYPE(ErrorCtx, Type, Allowed), ?ERR(?ERR_ATM_UNSUPPORTED_DATA_TYPE_TYPE, {Type, Allowed}, ErrorCtx)).
 
 -define(ERR_ATM_WORKFLOW_EMPTY, ?ERR(?ERR_ATM_WORKFLOW_EMPTY_TYPE)).
 -define(ERR_ATM_WORKFLOW_EMPTY(ErrorCtx), ?ERR(?ERR_ATM_WORKFLOW_EMPTY_TYPE, undefined, ErrorCtx)).
@@ -691,6 +685,12 @@
 
 -define(ERR_SPACE_MARKETPLACE_DISABLED, ?ERR(?ERR_SPACE_MARKETPLACE_DISABLED_TYPE)).
 -define(ERR_SPACE_MARKETPLACE_DISABLED(ErrorCtx), ?ERR(?ERR_SPACE_MARKETPLACE_DISABLED_TYPE, undefined, ErrorCtx)).
+
+-define(ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON(SpaceId, ReminderAllowedAt), ?ERR(?ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON_TYPE, {SpaceId, ReminderAllowedAt})).
+-define(ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON(ErrorCtx, SpaceId, ReminderAllowedAt), ?ERR(?ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON_TYPE, {SpaceId, ReminderAllowedAt}, ErrorCtx)).
+
+-define(ERR_SPACE_MEMBERSHIP_REQUEST_RECENTLY_REJECTED(SpaceId, NextRequestAllowedAt), ?ERR(?ERR_SPACE_MEMBERSHIP_REQUEST_RECENTLY_REJECTED_TYPE, {SpaceId, NextRequestAllowedAt})).
+-define(ERR_SPACE_MEMBERSHIP_REQUEST_RECENTLY_REJECTED(ErrorCtx, SpaceId, NextRequestAllowedAt), ?ERR(?ERR_SPACE_MEMBERSHIP_REQUEST_RECENTLY_REJECTED_TYPE, {SpaceId, NextRequestAllowedAt}, ErrorCtx)).
 
 
 %%--------------------------------------------------------------------

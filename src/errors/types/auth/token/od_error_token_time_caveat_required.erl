@@ -40,7 +40,7 @@ to_json(?ERR_TOKEN_TIME_CAVEAT_REQUIRED(ErrorCtx, MaxTtl)) ->
             <<"maxTtl">> => MaxTtl
         },
         <<"description">> => od_error:format_description(
-            "You must specify a time caveat with maximum TTL of ~B seconds (a time caveat is required for temporary tokens for security reasons).",
+            "A temporary token requires a time caveat with a TTL of at most ~B seconds.",
             [MaxTtl]
         )
     }.

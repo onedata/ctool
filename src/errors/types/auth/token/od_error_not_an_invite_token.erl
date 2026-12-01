@@ -45,8 +45,8 @@ to_json(?ERR_NOT_AN_INVITE_TOKEN(ErrorCtx, ExpectedInviteType, Received)) ->
             <<"received">> => ReceivedJson
         },
         <<"description">> => od_error:format_description(
-            "Expected an invitation token of type \"~ts\", but received a(n) ~ts.",
-            [ExpectedInviteType, ReceivedPrint]
+            "The token is an ~ts, not an invite token of type \"~ts\".",
+            [ReceivedPrint, ExpectedInviteType]
         )
     }.
 

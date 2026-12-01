@@ -36,7 +36,7 @@ to_json(?ERR_PROTECTED_GROUP(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_PROTECTED_GROUP_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Specified group is protected and cannot be deleted.">>
+        <<"description">> => <<"Cannot perform the operation on a protected group.">>
     }.
 
 
@@ -47,11 +47,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_PROTECTED_GROUP_ID}) ->
     ?ERR_PROTECTED_GROUP(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_403_FORBIDDEN.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_403_FORBIDDEN.
+    ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EPERM}.

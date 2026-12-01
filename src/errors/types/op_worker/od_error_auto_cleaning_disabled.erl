@@ -36,7 +36,8 @@ to_json(?ERR_AUTO_CLEANING_DISABLED(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_AUTO_CLEANING_DISABLED_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Auto-cleaning is disabled for this space support.">>
+        <<"description">> => <<"Auto-cleaning is disabled for this space support.">>,
+        <<"hint">> => <<"Enable auto-cleaning for this space support in Onepanel.">>
     }.
 
 
@@ -47,11 +48,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_AUTO_CLEANING_DISABLED_ID}) ->
     ?ERR_AUTO_CLEANING_DISABLED(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EPERM}.

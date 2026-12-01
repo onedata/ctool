@@ -40,9 +40,10 @@ to_json(?ERR_EXTERNAL_SERVICE_OPERATION_FAILED(ErrorCtx, ServiceName)) ->
             <<"serviceName">> => ServiceName
         },
         <<"description">> => od_error:format_description(
-            "Your request could not be fulfilled due to problems with the external service \"~ts\". This might be a temporary problem or a misconfiguration. Please try again later or contact the site administrators if the problem persists.",
+            "The external service \"~ts\" could not complete the operation.",
             [ServiceName]
-        )
+        ),
+        <<"hint">> => <<"Retry the request later, and contact the site's administrators if it keeps failing.">>
     }.
 
 

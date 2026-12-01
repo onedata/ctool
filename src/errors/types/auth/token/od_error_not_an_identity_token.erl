@@ -43,7 +43,7 @@ to_json(?ERR_NOT_AN_IDENTITY_TOKEN(ErrorCtx, Received)) ->
             <<"received">> => ReceivedJson
         },
         <<"description">> => od_error:format_description(
-            "Expected an identity token, but received a(n) ~ts.",
+            "The token is an ~ts, not an identity token.",
             [ReceivedPrint]
         )
     }.

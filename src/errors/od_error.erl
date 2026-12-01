@@ -92,7 +92,6 @@
 -type auth_error() ::
     od_error_bad_basic_credentials:t() |
     od_error_forbidden:t() |
-    od_error_forbidden_with_hint:t() |
     od_error_unauthorized:t() |
     od_error_user_blocked:t() |
     auth_token_error().
@@ -126,13 +125,14 @@
     od_error_bad_value_not_allowed:t() |
     od_error_bad_value_not_in_range:t() |
     od_error_bad_value_octal:t() |
+    od_error_bad_value_octal_not_in_range:t() |
     od_error_bad_value_password:t() |
     od_error_bad_value_qos_parameters:t() |
     od_error_bad_value_string:t() |
     od_error_bad_value_subdomain:t() |
     od_error_bad_value_text_too_large:t() |
     od_error_bad_value_token:t() |
-    od_error_bad_value_token_type:t() |
+    od_error_bad_value_token_kind:t() |
     od_error_bad_value_too_high:t() |
     od_error_bad_value_too_low:t() |
     od_error_bad_value_tsc_conflicting_metric_config:t() |
@@ -216,11 +216,9 @@
     od_error_atm_task_arg_mapping_failed:t() |
     od_error_atm_task_execution_creation_failed:t() |
     od_error_atm_task_execution_initiation_failed:t() |
-    od_error_atm_task_execution_stopped:t() |
     od_error_atm_task_result_dispatch_failed:t() |
     od_error_atm_task_result_mapping_failed:t() |
     od_error_atm_task_result_missing:t() |
-    od_error_atm_unsupported_data_type:t() |
     od_error_atm_workflow_empty:t() |
     od_error_atm_workflow_execution_ended:t() |
     od_error_atm_workflow_execution_not_ended:t() |
@@ -272,7 +270,9 @@
 
 -type oz_worker_space_error() ::
     od_error_space_already_supported_with_imported_storage:t() |
-    od_error_space_marketplace_disabled:t().
+    od_error_space_marketplace_disabled:t() |
+    od_error_space_membership_reminder_too_soon:t() |
+    od_error_space_membership_request_recently_rejected:t().
 
 -type oz_worker_subdomain_error() ::
     od_error_subdomain_delegation_disabled:t() |
@@ -431,7 +431,7 @@ ctx_to_json(#od_error_ctx{
         <<"onedataErrorsRevision">> => utils:undefined_to_null(Version),
         <<"module">> => utils:undefined_to_null(Module),
         <<"line">> => utils:undefined_to_null(Line), 
-        <<"timestamp">> => utils:undefined_to_null(Timestamp),
+        <<"timestamp">> => timestamp_to_json(Timestamp),
         <<"service">> => case Service of
             undefined -> null;
             _ -> onedata:service_shortname(Service)
@@ -463,17 +463,52 @@ ctx_from_json(Json) ->
         onedata_errors_revision = get_json_value_or_undefined(<<"onedataErrorsRevision">>, Json),
         module = get_json_value_or_undefined(<<"module">>, Json),
         line = get_json_value_or_undefined(<<"line">>, Json),
-        timestamp = get_json_value_or_undefined(<<"timestamp">>, Json),
-        service = case maps:get(<<"service">>, Json, null) of
-            null -> undefined;
-            Service -> onedata:service_by_shortname(Service)
-        end,
+        timestamp = timestamp_from_json(maps:get(<<"timestamp">>, Json, null)),
+        service = service_from_json(maps:get(<<"service">>, Json, null)),
         service_id = get_json_value_or_undefined(<<"serviceId">>, Json),
         service_domain = get_json_value_or_undefined(<<"serviceDomain">>, Json),
         service_release_version = get_json_value_or_undefined(<<"serviceReleaseVersion">>, Json),
         service_build_version = get_json_value_or_undefined(<<"serviceBuildVersion">>, Json),
         unknown_fields = UnknownFields
     }.
+
+
+%% @private
+-spec service_from_json(json_utils:json_term()) -> undefined | onedata:service().
+service_from_json(null) ->
+    undefined;
+service_from_json(Shortname) ->
+    try
+        onedata:service_by_shortname(Shortname)
+    catch _:_ ->
+        % a service that only a newer peer knows leaves the error recognized, without it
+        undefined
+    end.
+
+
+%% @private
+-spec timestamp_to_json(undefined | time:millis()) -> null | binary().
+timestamp_to_json(undefined) ->
+    null;
+timestamp_to_json(Timestamp) ->
+    % ISO 8601 in UTC, to the millisecond: 2026-11-12T15:31:13.482Z
+    time:millis_to_iso8601(Timestamp).
+
+
+%% @private
+-spec timestamp_from_json(json_utils:json_term()) -> undefined | time:millis().
+timestamp_from_json(Timestamp) when is_integer(Timestamp) ->
+    % a service older than 26.0 sends the milliseconds as a number
+    Timestamp;
+timestamp_from_json(Timestamp) when is_binary(Timestamp) ->
+    try
+        time:iso8601_to_millis(Timestamp)
+    catch _:_ ->
+        % a time it can't read leaves the error recognized, without its time
+        undefined
+    end;
+timestamp_from_json(_) ->
+    undefined.
 
 
 %% @private
@@ -497,7 +532,7 @@ format_csv(Values) ->
 
 -spec onedata_errors_revision() -> binary().
 onedata_errors_revision() ->
-    <<"73d7e3d2">>.
+    <<"4673af70">>.
 
 
 %%%===================================================================

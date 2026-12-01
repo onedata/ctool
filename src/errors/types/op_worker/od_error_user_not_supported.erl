@@ -36,7 +36,8 @@ to_json(?ERR_USER_NOT_SUPPORTED(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_USER_NOT_SUPPORTED_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Authenticated user is not supported by this Oneprovider (none of the user's spaces is supported by the Oneprovider).">>
+        <<"description">> => <<"Authenticated user is not supported by this Oneprovider (none of the user's spaces is supported by the Oneprovider).">>,
+        <<"hint">> => <<"Use a Oneprovider that supports one of your spaces.">>
     }.
 
 

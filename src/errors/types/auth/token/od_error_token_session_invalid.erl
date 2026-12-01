@@ -36,7 +36,7 @@ to_json(?ERR_TOKEN_SESSION_INVALID(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_TOKEN_SESSION_INVALID_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"This token is bound to a session different than presented by the client or no longer existent.">>
+        <<"description">> => <<"The token is bound to a session that does not exist or is not the client's session.">>
     }.
 
 

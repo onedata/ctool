@@ -33,7 +33,7 @@
 
 -spec to_json(t()) -> json_utils:json_map().
 to_json(?ERR_CANNOT_REMOVE_LAST_OWNER(ErrorCtx, EntityType, EntityId)) ->
-    EntityTypeJson = erlang:atom_to_binary(EntityType, utf8),
+    EntityTypeJson = gri:serialize_type(EntityType),
 
     #{
         <<"id">> => ?ERR_CANNOT_REMOVE_LAST_OWNER_ID,
@@ -42,7 +42,8 @@ to_json(?ERR_CANNOT_REMOVE_LAST_OWNER(ErrorCtx, EntityType, EntityId)) ->
             <<"entityType">> => EntityTypeJson,
             <<"entityId">> => EntityId
         },
-        <<"description">> => <<"Cannot remove the last owner; another owner must be assigned first. Ownership can be granted to any direct or effective member user.">>
+        <<"description">> => <<"Cannot remove the last owner.">>,
+        <<"hint">> => <<"Assign another owner first; any direct or effective member user can become an owner.">>
     }.
 
 
@@ -54,17 +55,17 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_CANNOT_REMOVE_LAST_OWNER_ID}) ->
     DetailsJson = maps:get(<<"details">>, OdErrorJson),
 
     EntityTypeJson = maps:get(<<"entityType">>, DetailsJson),
-    EntityType = erlang:binary_to_existing_atom(EntityTypeJson, utf8),
+    EntityType = gri:deserialize_type(EntityTypeJson),
     EntityId = maps:get(<<"entityId">>, DetailsJson),
 
     ?ERR_CANNOT_REMOVE_LAST_OWNER(ErrorCtx, EntityType, EntityId).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EPERM}.

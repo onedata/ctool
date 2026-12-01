@@ -40,7 +40,7 @@ to_json(?ERR_INVITE_TOKEN_TARGET_ID_INVALID(ErrorCtx, Id)) ->
             <<"id">> => Id
         },
         <<"description">> => od_error:format_description(
-            "The target ID \"~ts\" is invalid for this type of invite token.",
+            "The target \"~ts\" of the invite token does not exist.",
             [Id]
         )
     }.
@@ -58,11 +58,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_INVITE_TOKEN_TARGET_ID_INVALID_ID}) -
     ?ERR_INVITE_TOKEN_TARGET_ID_INVALID(ErrorCtx, Id).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_404_NOT_FOUND.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_404_NOT_FOUND.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    {true, ?EINVAL}.
+    {true, ?ENOENT}.

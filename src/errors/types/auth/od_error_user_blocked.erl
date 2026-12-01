@@ -36,7 +36,8 @@ to_json(?ERR_USER_BLOCKED(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_USER_BLOCKED_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"This user account has been blocked by the administrator and cannot be used unless it is unblocked again.">>
+        <<"description">> => <<"The user account is blocked by an administrator.">>,
+        <<"hint">> => <<"Ask a Onezone administrator to unblock the account.">>
     }.
 
 
@@ -47,11 +48,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_USER_BLOCKED_ID}) ->
     ?ERR_USER_BLOCKED(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_403_FORBIDDEN.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_403_FORBIDDEN.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    {true, ?EINVAL}.
+    {true, ?EACCES}.

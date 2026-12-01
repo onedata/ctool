@@ -40,7 +40,7 @@ to_json(?ERR_ATM_STORE_NOT_FOUND(ErrorCtx, AtmStoreSchemaId)) ->
             <<"atmStoreSchemaId">> => AtmStoreSchemaId
         },
         <<"description">> => od_error:format_description(
-            "Bad automation store: store (schema ID: \"~ts\") does not exist.",
+            "The automation store \"~ts\" does not exist.",
             [AtmStoreSchemaId]
         )
     }.
@@ -58,11 +58,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_ATM_STORE_NOT_FOUND_ID}) ->
     ?ERR_ATM_STORE_NOT_FOUND(ErrorCtx, AtmStoreSchemaId).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_404_NOT_FOUND.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_404_NOT_FOUND.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?ENOENT}.

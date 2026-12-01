@@ -36,7 +36,7 @@ to_json(?ERR_CANNOT_ADD_RELATION_TO_SELF(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_CANNOT_ADD_RELATION_TO_SELF_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Cannot add relation to self.">>
+        <<"description">> => <<"Cannot add a relation between an entity and itself.">>
     }.
 
 
@@ -52,6 +52,6 @@ to_http_code(_) ->
     ?HTTP_400_BAD_REQUEST.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EINVAL}.

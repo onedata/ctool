@@ -7,10 +7,10 @@
 %%% @end
 %%%-------------------------------------------------------------------
 %%% @doc
-%%% This module implements od_error for 'od_error_atm_task_execution_stopped'.
+%%% This module implements od_error for 'od_error_bad_value_octal_not_in_range'.
 %%% @end
 %%%-------------------------------------------------------------------
--module(od_error_atm_task_execution_stopped).
+-module(od_error_bad_value_octal_not_in_range).
 
 -behaviour(od_error).
 
@@ -32,19 +32,34 @@
 
 
 -spec to_json(t()) -> json_utils:json_map().
-to_json(?ERR_ATM_TASK_EXECUTION_STOPPED(ErrorCtx)) ->
+to_json(?ERR_BAD_VALUE_OCTAL_NOT_IN_RANGE(ErrorCtx, Key, Low, High)) ->
     #{
-        <<"id">> => ?ERR_ATM_TASK_EXECUTION_STOPPED_ID,
+        <<"id">> => ?ERR_BAD_VALUE_OCTAL_NOT_IN_RANGE_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Specified automation task execution has already stopped.">>
+        <<"details">> => #{
+            <<"key">> => Key,
+            <<"low">> => Low,
+            <<"high">> => High
+        },
+        <<"description">> => od_error:format_description(
+            "Bad value: provided \"~ts\" must be an octal number between <~ts, ~ts>.",
+            [Key, Low, High]
+        )
     }.
 
 
 -spec from_json(json_utils:json_map()) -> t().
-from_json(OdErrorJson = #{<<"id">> := ?ERR_ATM_TASK_EXECUTION_STOPPED_ID}) ->
+from_json(OdErrorJson = #{<<"id">> := ?ERR_BAD_VALUE_OCTAL_NOT_IN_RANGE_ID}) ->
     ErrorCtxJson = maps:get(<<"ctx">>, OdErrorJson, #{}),
     ErrorCtx = od_error:ctx_from_json(ErrorCtxJson),
-    ?ERR_ATM_TASK_EXECUTION_STOPPED(ErrorCtx).
+
+    DetailsJson = maps:get(<<"details">>, OdErrorJson),
+
+    Key = maps:get(<<"key">>, DetailsJson),
+    Low = maps:get(<<"low">>, DetailsJson),
+    High = maps:get(<<"high">>, DetailsJson),
+
+    ?ERR_BAD_VALUE_OCTAL_NOT_IN_RANGE(ErrorCtx, Key, Low, High).
 
 
 -spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
@@ -52,6 +67,6 @@ to_http_code(_) ->
     ?HTTP_400_BAD_REQUEST.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EINVAL}.

@@ -36,7 +36,8 @@ to_json(?ERR_ATM_STORE_MISSING_REQUIRED_INITIAL_CONTENT(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_ATM_STORE_MISSING_REQUIRED_INITIAL_CONTENT_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Missing initial content required to create an automation store.">>
+        <<"description">> => <<"The automation store requires initial content, but none was provided.">>,
+        <<"hint">> => <<"Provide initial content for the store when scheduling the workflow execution.">>
     }.
 
 
@@ -52,6 +53,6 @@ to_http_code(_) ->
     ?HTTP_400_BAD_REQUEST.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EINVAL}.

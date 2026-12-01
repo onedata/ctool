@@ -47,9 +47,10 @@ to_json(?ERR_ATM_OPENFAAS_QUERY_FAILED(ErrorCtx, Reason)) ->
             <<"reason">> => ReasonJson
         },
         <<"description">> => od_error:format_description(
-            "Failed to query the OpenFaaS service: ~ts.",
+            "Could not query the OpenFaaS service: ~ts.",
             [ReasonPrint]
-        )
+        ),
+        <<"hint">> => <<"Resume the workflow execution when the OpenFaaS service works again.">>
     }.
 
 
@@ -65,11 +66,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_ATM_OPENFAAS_QUERY_FAILED_ID}) ->
     ?ERR_ATM_OPENFAAS_QUERY_FAILED(ErrorCtx, Reason).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_503_SERVICE_UNAVAILABLE.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_503_SERVICE_UNAVAILABLE.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EAGAIN}.

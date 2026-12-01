@@ -58,11 +58,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_ATM_JOB_BATCH_WITHDRAWN_ID}) ->
     ?ERR_ATM_JOB_BATCH_WITHDRAWN(ErrorCtx, Reason).
 
 
--spec to_http_code(t()) -> ?HTTP_404_NOT_FOUND.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_404_NOT_FOUND.
+    ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EAGAIN}.

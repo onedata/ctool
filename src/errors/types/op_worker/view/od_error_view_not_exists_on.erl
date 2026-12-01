@@ -42,7 +42,8 @@ to_json(?ERR_VIEW_NOT_EXISTS_ON(ErrorCtx, ProviderId)) ->
         <<"description">> => od_error:format_description(
             "Specified database view does not exist on provider \"~ts\".",
             [ProviderId]
-        )
+        ),
+        <<"hint">> => <<"Choose a Oneprovider on which the view exists.">>
     }.
 
 
@@ -58,11 +59,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_VIEW_NOT_EXISTS_ON_ID}) ->
     ?ERR_VIEW_NOT_EXISTS_ON(ErrorCtx, ProviderId).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_404_NOT_FOUND.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_404_NOT_FOUND.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?ENOENT}.

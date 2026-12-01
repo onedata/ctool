@@ -7,10 +7,10 @@
 %%% @end
 %%%-------------------------------------------------------------------
 %%% @doc
-%%% This module implements od_error for 'od_error_atm_unsupported_data_type'.
+%%% This module implements od_error for 'od_error_bad_value_token_kind'.
 %%% @end
 %%%-------------------------------------------------------------------
--module(od_error_atm_unsupported_data_type).
+-module(od_error_bad_value_token_kind).
 
 -behaviour(od_error).
 
@@ -32,38 +32,30 @@
 
 
 -spec to_json(t()) -> json_utils:json_map().
-to_json(?ERR_ATM_UNSUPPORTED_DATA_TYPE(ErrorCtx, Type, Allowed)) ->
-    TypeJson = atm_data_type:type_to_json(Type),
-    AllowedJson = lists:map(fun atm_data_type:type_to_json/1, Allowed),
-    AllowedPrint = od_error:format_csv(AllowedJson),
-
+to_json(?ERR_BAD_VALUE_TOKEN_KIND(ErrorCtx, Key)) ->
     #{
-        <<"id">> => ?ERR_ATM_UNSUPPORTED_DATA_TYPE_ID,
+        <<"id">> => ?ERR_BAD_VALUE_TOKEN_KIND_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
         <<"details">> => #{
-            <<"type">> => TypeJson,
-            <<"allowed">> => AllowedJson
+            <<"key">> => Key
         },
         <<"description">> => od_error:format_description(
-            "Bad automation data type: provided \"~ts\" is not one of: ~ts.",
-            [TypeJson, AllowedPrint]
+            "Bad value: provided \"~ts\" must be a valid token type.",
+            [Key]
         )
     }.
 
 
 -spec from_json(json_utils:json_map()) -> t().
-from_json(OdErrorJson = #{<<"id">> := ?ERR_ATM_UNSUPPORTED_DATA_TYPE_ID}) ->
+from_json(OdErrorJson = #{<<"id">> := ?ERR_BAD_VALUE_TOKEN_KIND_ID}) ->
     ErrorCtxJson = maps:get(<<"ctx">>, OdErrorJson, #{}),
     ErrorCtx = od_error:ctx_from_json(ErrorCtxJson),
 
     DetailsJson = maps:get(<<"details">>, OdErrorJson),
 
-    TypeJson = maps:get(<<"type">>, DetailsJson),
-    Type = atm_data_type:type_from_json(TypeJson),
-    AllowedJson = maps:get(<<"allowed">>, DetailsJson),
-    Allowed = lists:map(fun atm_data_type:type_from_json/1, AllowedJson),
+    Key = maps:get(<<"key">>, DetailsJson),
 
-    ?ERR_ATM_UNSUPPORTED_DATA_TYPE(ErrorCtx, Type, Allowed).
+    ?ERR_BAD_VALUE_TOKEN_KIND(ErrorCtx, Key).
 
 
 -spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
@@ -71,6 +63,6 @@ to_http_code(_) ->
     ?HTTP_400_BAD_REQUEST.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EINVAL}.

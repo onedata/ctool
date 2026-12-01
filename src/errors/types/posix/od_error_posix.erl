@@ -33,7 +33,10 @@
 
 -spec to_json(t()) -> json_utils:json_map().
 to_json(?ERR_POSIX(ErrorCtx, Errno)) ->
-    ErrnoJson = erlang:atom_to_binary(Errno, utf8),
+    ErrnoJson = case errors:is_posix_code(Errno) of
+        true -> erlang:atom_to_binary(Errno, utf8);
+        false -> error({not_a_posix_code, Errno})
+    end,
 
     #{
         <<"id">> => ?ERR_POSIX_ID,
@@ -42,7 +45,7 @@ to_json(?ERR_POSIX(ErrorCtx, Errno)) ->
             <<"errno">> => ErrnoJson
         },
         <<"description">> => od_error:format_description(
-            "Operation failed with POSIX error: ~ts.",
+            "The operation failed with the POSIX error \"~ts\".",
             [ErrnoJson]
         )
     }.
@@ -56,7 +59,9 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_POSIX_ID}) ->
     DetailsJson = maps:get(<<"details">>, OdErrorJson),
 
     ErrnoJson = maps:get(<<"errno">>, DetailsJson),
-    Errno = erlang:binary_to_existing_atom(ErrnoJson, utf8),
+    Errno = case errors:is_posix_code(erlang:binary_to_existing_atom(ErrnoJson, utf8)) of
+        true -> erlang:binary_to_existing_atom(ErrnoJson, utf8)
+    end,
 
     ?ERR_POSIX(ErrorCtx, Errno).
 

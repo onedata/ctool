@@ -46,7 +46,7 @@ to_json(?ERR_RELATION_ALREADY_EXISTS(ErrorCtx, ChType, ChId, ParType, ParId)) ->
             <<"parentType">> => gri:serialize_type(ParType),
             <<"parentId">> => ParId
         },
-        <<"description">> => od_error:format_description("Bad value: ~ts:~ts ~ts ~ts:~ts.", [
+        <<"description">> => od_error:format_description("The relation already exists: ~ts:~ts ~ts ~ts:~ts.", [
             gri:serialize_type(ChType), ChId,
             RelationToString,
             gri:serialize_type(ParType), ParId
@@ -76,6 +76,6 @@ to_http_code(_) ->
     ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EEXIST}.

@@ -36,7 +36,7 @@ to_json(?ERR_BAD_BASIC_CREDENTIALS(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_BAD_BASIC_CREDENTIALS_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Invalid username or password.">>
+        <<"description">> => <<"The username or password is incorrect.">>
     }.
 
 
@@ -47,11 +47,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_BAD_BASIC_CREDENTIALS_ID}) ->
     ?ERR_BAD_BASIC_CREDENTIALS(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_401_UNAUTHORIZED.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_401_UNAUTHORIZED.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    {true, ?EINVAL}.
+    {true, ?EACCES}.

@@ -40,7 +40,7 @@ to_json(?ERR_ATM_STORE_CONTENT_NOT_SET(ErrorCtx, AtmStoreSchemaId)) ->
             <<"atmStoreSchemaId">> => AtmStoreSchemaId
         },
         <<"description">> => od_error:format_description(
-            "No content has been set for this store (schema ID: \"~ts\").",
+            "The automation store \"~ts\" has no content.",
             [AtmStoreSchemaId]
         )
     }.
@@ -58,11 +58,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_ATM_STORE_CONTENT_NOT_SET_ID}) ->
     ?ERR_ATM_STORE_CONTENT_NOT_SET(ErrorCtx, AtmStoreSchemaId).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_404_NOT_FOUND.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_404_NOT_FOUND.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?ENOENT}.

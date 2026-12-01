@@ -40,7 +40,7 @@ to_json(?ERR_STAT_OPERATION_NOT_SUPPORTED(ErrorCtx, StorageId)) ->
             <<"storageId">> => StorageId
         },
         <<"description">> => od_error:format_description(
-            "Storage backend \"~ts\" does not support the \"stat\" operation or equivalent necessary to acquire file metadata.",
+            "The storage backend \"~ts\" does not support reading file metadata.",
             [StorageId]
         )
     }.
@@ -58,9 +58,9 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_STAT_OPERATION_NOT_SUPPORTED_ID}) ->
     ?ERR_STAT_OPERATION_NOT_SUPPORTED(ErrorCtx, StorageId).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_501_NOT_IMPLEMENTED.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_501_NOT_IMPLEMENTED.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.

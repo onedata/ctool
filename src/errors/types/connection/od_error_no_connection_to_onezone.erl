@@ -40,9 +40,10 @@ to_json(?ERR_NO_CONNECTION_TO_ONEZONE(ErrorCtx, ZoneDomain)) ->
             <<"zoneDomain">> => ZoneDomain
         },
         <<"description">> => od_error:format_description(
-            "Operation failed because the service could not connect  to the Onezone service (https://~ts).",
+            "Could not connect to the Onezone service at \"https://~ts\".",
             [ZoneDomain]
-        )
+        ),
+        <<"hint">> => <<"Retry the request later.">>
     }.
 
 

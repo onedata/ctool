@@ -40,7 +40,7 @@ to_json(?ERR_NODE_ALREADY_IN_CLUSTER(ErrorCtx, Hostname)) ->
             <<"hostname">> => Hostname
         },
         <<"description">> => od_error:format_description(
-            "Refusing to add node \"~ts\", it's already a part of the cluster.",
+            "Cannot add the node \"~ts\" because it already belongs to a cluster.",
             [Hostname]
         )
     }.
@@ -58,11 +58,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_NODE_ALREADY_IN_CLUSTER_ID}) ->
     ?ERR_NODE_ALREADY_IN_CLUSTER(ErrorCtx, Hostname).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EPERM}.

@@ -40,9 +40,10 @@ to_json(?ERR_NO_SERVICE_NODES(ErrorCtx, Service)) ->
             <<"service">> => Service
         },
         <<"description">> => od_error:format_description(
-            "Service \"~ts\" is not deployed on any node.",
+            "The service \"~ts\" is not deployed on any node.",
             [Service]
-        )
+        ),
+        <<"hint">> => <<"Deploy the service first.">>
     }.
 
 
@@ -58,11 +59,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_NO_SERVICE_NODES_ID}) ->
     ?ERR_NO_SERVICE_NODES(ErrorCtx, Service).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EPERM}.

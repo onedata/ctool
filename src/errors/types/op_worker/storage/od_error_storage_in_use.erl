@@ -36,7 +36,8 @@ to_json(?ERR_STORAGE_IN_USE(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_STORAGE_IN_USE_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"The specified storage backend already supports a space  (imported storage backends cannot support more than one space).">>
+        <<"description">> => <<"The storage backend already supports a space (an imported storage backend can support only one space).">>,
+        <<"hint">> => <<"If you are removing the storage backend, revoke its space supports first.">>
     }.
 
 
@@ -47,11 +48,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_STORAGE_IN_USE_ID}) ->
     ?ERR_STORAGE_IN_USE(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    {true, ?EBUSY}.
+    {true, ?EPERM}.

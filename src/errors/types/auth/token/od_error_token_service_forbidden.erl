@@ -43,7 +43,7 @@ to_json(?ERR_TOKEN_SERVICE_FORBIDDEN(ErrorCtx, Service)) ->
             <<"service">> => ServiceJson
         },
         <<"description">> => od_error:format_description(
-            "The service \"~ts\" is forbidden for the token subject (creator).",
+            "The subject of the token cannot use the service \"~ts\".",
             [ServicePrint]
         )
     }.
@@ -62,11 +62,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_TOKEN_SERVICE_FORBIDDEN_ID}) ->
     ?ERR_TOKEN_SERVICE_FORBIDDEN(ErrorCtx, Service).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_403_FORBIDDEN.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_403_FORBIDDEN.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    {true, ?EINVAL}.
+    {true, ?EACCES}.

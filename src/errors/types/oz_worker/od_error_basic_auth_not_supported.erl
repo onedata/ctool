@@ -36,7 +36,7 @@ to_json(?ERR_BASIC_AUTH_NOT_SUPPORTED(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_BASIC_AUTH_NOT_SUPPORTED_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Basic auth (username & password authentication) is not supported  by this Onezone service.">>
+        <<"description">> => <<"This Onezone service does not support basic authentication (with username and password).">>
     }.
 
 
@@ -47,11 +47,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_BASIC_AUTH_NOT_SUPPORTED_ID}) ->
     ?ERR_BASIC_AUTH_NOT_SUPPORTED(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_501_NOT_IMPLEMENTED.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_501_NOT_IMPLEMENTED.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?ENOTSUP}.

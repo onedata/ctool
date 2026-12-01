@@ -40,7 +40,7 @@ to_json(?ERR_REQUIRES_READONLY_STORAGE(ErrorCtx, StorageIdOrType)) ->
             <<"storageIdOrType">> => StorageIdOrType
         },
         <<"description">> => od_error:format_description(
-            "Cannot apply for the storage backend \"~ts\". This operation requires a readonly storage backend.",
+            "The operation requires a readonly storage backend, and the storage backend \"~ts\" is not readonly.",
             [StorageIdOrType]
         )
     }.
@@ -58,11 +58,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_REQUIRES_READONLY_STORAGE_ID}) ->
     ?ERR_REQUIRES_READONLY_STORAGE(ErrorCtx, StorageIdOrType).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_501_NOT_IMPLEMENTED.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_501_NOT_IMPLEMENTED.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    {true, ?EINVAL}.
+    {true, ?ENOTSUP}.

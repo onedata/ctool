@@ -7,10 +7,10 @@
 %%% @end
 %%%-------------------------------------------------------------------
 %%% @doc
-%%% This module implements od_error for 'od_error_bad_value_token_type'.
+%%% This module implements od_error for 'od_error_space_membership_reminder_too_soon'.
 %%% @end
 %%%-------------------------------------------------------------------
--module(od_error_bad_value_token_type).
+-module(od_error_space_membership_reminder_too_soon).
 
 -behaviour(od_error).
 
@@ -32,37 +32,39 @@
 
 
 -spec to_json(t()) -> json_utils:json_map().
-to_json(?ERR_BAD_VALUE_TOKEN_TYPE(ErrorCtx, Key)) ->
+to_json(?ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON(ErrorCtx, SpaceId, ReminderAllowedAt)) ->
     #{
-        <<"id">> => ?ERR_BAD_VALUE_TOKEN_TYPE_ID,
+        <<"id">> => ?ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
         <<"details">> => #{
-            <<"key">> => Key
+            <<"spaceId">> => SpaceId,
+            <<"reminderAllowedAt">> => ReminderAllowedAt
         },
         <<"description">> => od_error:format_description(
-            "Bad value: provided \"~ts\" must be a valid token type.",
-            [Key]
+            "Cannot send a reminder about the membership request to space \"~ts\" before ~ts.",
+            [SpaceId, ReminderAllowedAt]
         )
     }.
 
 
 -spec from_json(json_utils:json_map()) -> t().
-from_json(OdErrorJson = #{<<"id">> := ?ERR_BAD_VALUE_TOKEN_TYPE_ID}) ->
+from_json(OdErrorJson = #{<<"id">> := ?ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON_ID}) ->
     ErrorCtxJson = maps:get(<<"ctx">>, OdErrorJson, #{}),
     ErrorCtx = od_error:ctx_from_json(ErrorCtxJson),
 
     DetailsJson = maps:get(<<"details">>, OdErrorJson),
 
-    Key = maps:get(<<"key">>, DetailsJson),
+    SpaceId = maps:get(<<"spaceId">>, DetailsJson),
+    ReminderAllowedAt = maps:get(<<"reminderAllowedAt">>, DetailsJson),
 
-    ?ERR_BAD_VALUE_TOKEN_TYPE(ErrorCtx, Key).
+    ?ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON(ErrorCtx, SpaceId, ReminderAllowedAt).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    {true, ?EINVAL}.
+    {true, ?EPERM}.

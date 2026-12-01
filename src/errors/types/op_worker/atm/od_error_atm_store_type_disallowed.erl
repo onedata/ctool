@@ -44,7 +44,7 @@ to_json(?ERR_ATM_STORE_TYPE_DISALLOWED(ErrorCtx, AtmStoreSchemaId, Allowed)) ->
             <<"allowed">> => AllowedJson
         },
         <<"description">> => od_error:format_description(
-            "Bad automation store: the type of store (schema ID: \"~ts\") must be one of: ~ts.",
+            "The type of the automation store \"~ts\" is not one of the allowed types: ~ts.",
             [AtmStoreSchemaId, AllowedPrint]
         )
     }.
@@ -69,6 +69,6 @@ to_http_code(_) ->
     ?HTTP_400_BAD_REQUEST.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EINVAL}.

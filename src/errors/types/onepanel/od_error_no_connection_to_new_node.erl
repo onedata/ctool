@@ -40,9 +40,10 @@ to_json(?ERR_NO_CONNECTION_TO_NEW_NODE(ErrorCtx, Hostname)) ->
             <<"hostname">> => Hostname
         },
         <<"description">> => od_error:format_description(
-            "Cannot add node \"~ts\", connection failed.",
+            "Could not connect to the node \"~ts\" to add it to the cluster.",
             [Hostname]
-        )
+        ),
+        <<"hint">> => <<"Retry the request later.">>
     }.
 
 
@@ -58,11 +59,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_NO_CONNECTION_TO_NEW_NODE_ID}) ->
     ?ERR_NO_CONNECTION_TO_NEW_NODE(ErrorCtx, Hostname).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_503_SERVICE_UNAVAILABLE.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_503_SERVICE_UNAVAILABLE.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EAGAIN}.
