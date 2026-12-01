@@ -884,6 +884,9 @@ testcases() -> [
         deprecated_error = ?DEPRECATED_ERROR_BAD_VALUE_OCTAL(<<"mode">>)
     },
     #testcase{
+        error = ?ERR_BAD_VALUE_OCTAL_NOT_IN_RANGE(<<"posixPermissions">>, <<"0">>, <<"1777">>)
+    },
+    #testcase{
         error = ?ERR_BAD_VALUE_PASSWORD,
         deprecated_error = ?DEPRECATED_ERROR_BAD_VALUE_PASSWORD
     },
