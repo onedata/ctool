@@ -272,6 +272,7 @@ posix_http_code_test_() ->
         {atom_to_binary(Errno), ?_assertEqual(ExpCode, errors:to_http_code(?ERR_POSIX(Errno)))}
     end, [
         {?ENOENT, ?HTTP_404_NOT_FOUND},
+        {?ENODATA, ?HTTP_404_NOT_FOUND},
 
         {?EACCES, ?HTTP_403_FORBIDDEN},
         {?EPERM, ?HTTP_403_FORBIDDEN},
@@ -284,6 +285,8 @@ posix_http_code_test_() ->
         {?ECANCELED, ?HTTP_409_CONFLICT},
         {?ENOTDIR, ?HTTP_409_CONFLICT},
         {?EISDIR, ?HTTP_409_CONFLICT},
+        {?EMLINK, ?HTTP_409_CONFLICT},
+        {?ELOOP, ?HTTP_409_CONFLICT},
 
         {?ENOTSUP, ?HTTP_501_NOT_IMPLEMENTED},
         {?EOPNOTSUPP, ?HTTP_501_NOT_IMPLEMENTED},
@@ -310,6 +313,7 @@ posix_http_code_test_() ->
         {?EMFILE, ?HTTP_503_SERVICE_UNAVAILABLE},
         {?ENFILE, ?HTTP_503_SERVICE_UNAVAILABLE},
         {?ENOBUFS, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ENXIO, ?HTTP_503_SERVICE_UNAVAILABLE},
 
         {?EIO, ?HTTP_500_INTERNAL_SERVER_ERROR},
         {?EREMOTEIO, ?HTTP_500_INTERNAL_SERVER_ERROR},
@@ -321,9 +325,9 @@ posix_http_code_test_() ->
         {?EKEYREJECTED, ?HTTP_500_INTERNAL_SERVER_ERROR},
         {?ENOMEDIUM, ?HTTP_500_INTERNAL_SERVER_ERROR},
         {?EMEDIUMTYPE, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?EBADF, ?HTTP_500_INTERNAL_SERVER_ERROR},
 
         {?EINVAL, ?HTTP_400_BAD_REQUEST},
-        {?ENODATA, ?HTTP_400_BAD_REQUEST},
         {?E2BIG, ?HTTP_400_BAD_REQUEST}
     ]).
 
