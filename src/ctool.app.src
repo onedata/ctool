@@ -75,8 +75,9 @@
         {logger_max_file_size, 52428800}, % 50 MiB
         {logger_max_file_no, 10},
 
-        % rotation of tls_server_alerts.log
-        {logger_tls_server_alerts_max_file_size, 52428800}, % 50 MiB
+        % dedicated log file (in log_dir) of the alerts of TLS connections on server sockets
+        {logger_tls_server_alerts_file_name, "tls_server_alerts.log"},
+        {logger_tls_server_alerts_max_file_size, 10485760}, % 10 MiB
         {logger_tls_server_alerts_max_file_no, 10},
 
         % logger formatter customization (see onedata_logger_formatter.erl)

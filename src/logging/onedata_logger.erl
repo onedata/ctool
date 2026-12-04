@@ -249,7 +249,7 @@ configure_logger() ->
         filters => [{tls_server_alert, {fun ?MODULE:filter_tls_server_alert/2, log}}],
         formatter => onedata_logger_formatter:get_config_spec(file),
         config => Config#{
-            file => LogDir ++ "/tls_server_alerts.log",
+            file => filename:join(LogDir, ctool:get_env(logger_tls_server_alerts_file_name)),
             max_no_bytes => ctool:get_env(logger_tls_server_alerts_max_file_size),
             max_no_files => ctool:get_env(logger_tls_server_alerts_max_file_no)
         }
