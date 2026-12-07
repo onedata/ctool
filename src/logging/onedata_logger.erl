@@ -25,6 +25,7 @@
 -export([is_printable/1]).
 -export([pr_stacktrace/1, pr_stacktrace/2]).
 -export([configure_logger/0]).
+-export([filter_tls_server_alert/2]).
 
 -type autoformat_spec() :: #autoformat_spec{}.
 
@@ -215,7 +216,11 @@ configure_logger() ->
     % Logs originating internally from onedata outside of onedata_logger (which has a domain of []) should
     % be stopped in generic handlers - such logs should have their own handlers.
     % Domain filter is explained here: https://www.erlang.org/doc/apps/kernel/logger_filters.html#domain/2
-    HandlerFilters = [{onedata_domain, {fun logger_filters:domain/2, {stop, sub, [onedata]}}}],
+    % TLS server alerts (logged by OTP ssl without a domain) are stopped there as well and go to their own handler.
+    HandlerFilters = [
+        {onedata_domain, {fun logger_filters:domain/2, {stop, sub, [onedata]}}},
+        {tls_server_alert, {fun ?MODULE:filter_tls_server_alert/2, stop}}
+    ],
 
     LogDir = ctool:get_env(log_dir),
     Config = ctool:get_env(logger_base_config),
@@ -238,6 +243,18 @@ configure_logger() ->
     ok = logger:add_handler(info, logger_std_h, FileHandler(info)),
     ok = logger:add_handler(error, logger_std_h, FileHandler(error)),
 
+    ok = logger:add_handler(tls_server_alerts, logger_std_h, #{
+        level => debug,
+        filter_default => stop,
+        filters => [{tls_server_alert, {fun ?MODULE:filter_tls_server_alert/2, log}}],
+        formatter => onedata_logger_formatter:get_config_spec(file),
+        config => Config#{
+            file => filename:join(LogDir, ctool:get_env(logger_tls_server_alerts_file_name)),
+            max_no_bytes => ctool:get_env(logger_tls_server_alerts_max_file_size),
+            max_no_files => ctool:get_env(logger_tls_server_alerts_max_file_no)
+        }
+    }),
+
     ok = logger:add_handler(console_backend, logger_std_h, #{
         level => get_default_loglevel(),
         config => Config,
@@ -245,6 +262,25 @@ configure_logger() ->
         formatter => onedata_logger_formatter:get_config_spec(console)
     }),
     ok = logger:remove_handler(default).
+
+
+%%--------------------------------------------------------------------
+%% @doc
+%% Logger filter selecting the alerts of TLS connections on server sockets
+%% (e.g. failed handshakes), logged by the OTP ssl application. Such logs carry
+%% no domain, so they are recognized by the shape of the report built in
+%% ssl_gen_statem:log_alert/5, where `role` is the role of the local side.
+%% Action decides what happens to a selected log; other logs are ignored.
+%% @end
+%%--------------------------------------------------------------------
+-spec filter_tls_server_alert(logger:log_event(), log | stop) -> logger:filter_return().
+filter_tls_server_alert(#{msg := {report, #{alerter := _, alert := _, role := server}}} = LogEvent, Action) ->
+    case Action of
+        log -> LogEvent;
+        stop -> stop
+    end;
+filter_tls_server_alert(_LogEvent, _Action) ->
+    ignore.
 
 
 %%%===================================================================
