@@ -24,7 +24,8 @@
 
     module :: undefined | binary(),
     line :: undefined | integer(),
-    timestamp :: undefined | time:millis(),
+    % text only in a record that a service older than 26.0 stored
+    timestamp :: undefined | time:millis() | binary(),
 
     service :: undefined | onedata:service(),
     service_id :: undefined | onedata:service_id(),

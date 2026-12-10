@@ -487,9 +487,12 @@ service_from_json(Shortname) ->
 
 
 %% @private
--spec timestamp_to_json(undefined | time:millis()) -> null | binary().
+-spec timestamp_to_json(undefined | time:millis() | binary()) -> null | binary().
 timestamp_to_json(undefined) ->
     null;
+timestamp_to_json(Timestamp) when is_binary(Timestamp) ->
+    % a service older than 26.0 keeps a newer peer's text as it came, and may have stored it
+    Timestamp;
 timestamp_to_json(Timestamp) ->
     % ISO 8601 in UTC, to the millisecond: 2026-11-12T15:31:13.482Z
     time:millis_to_iso8601(Timestamp).
@@ -532,7 +535,7 @@ format_csv(Values) ->
 
 -spec onedata_errors_revision() -> binary().
 onedata_errors_revision() ->
-    <<"84b6edf0">>.
+    <<"52f055cb">>.
 
 
 %%%===================================================================

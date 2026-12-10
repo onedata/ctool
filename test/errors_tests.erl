@@ -396,6 +396,12 @@ ctx_time_from_an_older_service_test() ->
         od_error:ctx_from_json(#{<<"timestamp">> => 1794407955886})).
 
 
+ctx_time_stored_by_an_older_service_test() ->
+    % a service older than 26.0 keeps a newer peer's text in the record, and may have stored it
+    Ctx = #od_error_ctx{timestamp = <<"2026-11-11T14:39:15.886Z">>},
+    ?assertMatch(#{<<"timestamp">> := <<"2026-11-11T14:39:15.886Z">>}, od_error:ctx_to_json(Ctx)).
+
+
 unknown_ctx_values_keep_the_error_recognized_test() ->
     % a time or a service that the receiver can't read is left out
     ?assertMatch(#od_error_ctx{timestamp = undefined, service = undefined},
