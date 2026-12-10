@@ -38,7 +38,7 @@ to_json(?ERR_FORBIDDEN_FOR_CURRENT_ARCHIVE_STATE(ErrorCtx, CurrentState, Allowed
         <<"id">> => ?ERR_FORBIDDEN_FOR_CURRENT_ARCHIVE_STATE_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
         <<"description">> => od_error:format_description(
-            "This operation is forbidden while the archive state is ~ts. Allowed states are: ~ts.",
+            "The operation is not allowed in the archive state \"~ts\"; allowed states: ~ts.",
             [CurrentState, od_error:format_csv(AllowedStates)]
         ),
         <<"details">> => #{
@@ -66,11 +66,11 @@ from_json(ErrorJson = #{
     ).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EPERM}.

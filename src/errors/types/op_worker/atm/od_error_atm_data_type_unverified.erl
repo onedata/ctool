@@ -43,7 +43,7 @@ to_json(?ERR_ATM_DATA_TYPE_UNVERIFIED(ErrorCtx, Value, ExpType)) ->
             <<"expType">> => ExpTypeJson
         },
         <<"description">> => od_error:format_description(
-            "Provided value is not of expected type: ~ts.",
+            "The value is not of the expected type \"~ts\".",
             [ExpTypeJson]
         )
     }.
@@ -68,6 +68,6 @@ to_http_code(_) ->
     ?HTTP_400_BAD_REQUEST.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EINVAL}.

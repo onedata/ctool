@@ -36,7 +36,7 @@ to_json(?ERR_USER_NOT_IN_CLUSTER(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_USER_NOT_IN_CLUSTER_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Authenticated user is not a member of this cluster.">>
+        <<"description">> => <<"The authenticated user is not a member of this cluster.">>
     }.
 
 
@@ -52,6 +52,6 @@ to_http_code(_) ->
     ?HTTP_403_FORBIDDEN.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EACCES}.

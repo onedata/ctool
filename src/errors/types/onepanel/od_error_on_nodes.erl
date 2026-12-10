@@ -45,7 +45,7 @@ to_json(?ERR_ON_NODES(ErrorCtx, Error, Hostnames)) ->
             <<"hostnames">> => Hostnames
         },
         <<"description">> => od_error:format_description(
-            "Error on nodes ~ts: ~ts",
+            "The operation failed on the nodes ~ts: ~ts",
             [HostnamesPrint, ErrorPrint]
         )
     }.

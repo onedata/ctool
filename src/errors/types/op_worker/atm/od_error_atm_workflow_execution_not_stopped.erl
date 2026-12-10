@@ -36,7 +36,8 @@ to_json(?ERR_ATM_WORKFLOW_EXECUTION_NOT_STOPPED(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_ATM_WORKFLOW_EXECUTION_NOT_STOPPED_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Specified automation workflow execution has not stopped yet.">>
+        <<"description">> => <<"Specified automation workflow execution has not stopped yet.">>,
+        <<"hint">> => <<"Pause or cancel the workflow execution first.">>
     }.
 
 
@@ -47,11 +48,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_ATM_WORKFLOW_EXECUTION_NOT_STOPPED_ID
     ?ERR_ATM_WORKFLOW_EXECUTION_NOT_STOPPED(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EPERM}.

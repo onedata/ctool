@@ -42,7 +42,7 @@ to_json(?ERR_BAD_IDP_ACCESS_TOKEN(ErrorCtx, Idp)) ->
             <<"idp">> => IdpJson
         },
         <<"description">> => od_error:format_description(
-            "Provided access token for IdP \"~ts\" is not valid.",
+            "The access token of the identity provider \"~ts\" is not valid.",
             [IdpJson]
         )
     }.
@@ -61,11 +61,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_BAD_IDP_ACCESS_TOKEN_ID}) ->
     ?ERR_BAD_IDP_ACCESS_TOKEN(ErrorCtx, Idp).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_401_UNAUTHORIZED.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_401_UNAUTHORIZED.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    {true, ?EINVAL}.
+    {true, ?EACCES}.

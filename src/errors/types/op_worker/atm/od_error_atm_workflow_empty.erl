@@ -36,7 +36,7 @@ to_json(?ERR_ATM_WORKFLOW_EMPTY(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_ATM_WORKFLOW_EMPTY_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Bad automation workflow: no lanes defined.">>
+        <<"description">> => <<"Cannot execute the automation workflow because it has no lanes.">>
     }.
 
 
@@ -47,11 +47,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_ATM_WORKFLOW_EMPTY_ID}) ->
     ?ERR_ATM_WORKFLOW_EMPTY(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_501_NOT_IMPLEMENTED.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_501_NOT_IMPLEMENTED.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?ENOTSUP}.

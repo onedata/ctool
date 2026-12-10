@@ -1,6 +1,6 @@
 %%%-------------------------------------------------------------------
 %%% @author Lukasz Opiola
-%%% @copyright (C) 2019-2024 ACK CYFRONET AGH
+%%% @copyright (C) 2019-2024 Onedata (onedata.org)
 %%% This software is released under the MIT license
 %%% cited in 'LICENSE.txt'.
 %%% @end
@@ -21,6 +21,7 @@
 -include("errors.hrl").
 -include("deprecated_errors.hrl").
 -include("aai/aai.hrl").
+-include("http/codes.hrl").
 
 -record(testcase, {
     error :: errors:error(),
@@ -137,20 +138,198 @@ assert_valid_error_json(Json) ->
 
 
 http_code_test_() ->
-    lists:map(fun(#testcase{error = Error, deprecated_error = DeprecatedError}) ->
+    lists:map(fun(#testcase{error = Error}) ->
         {str_utils:to_binary(Error), fun() ->
             Code = errors:to_http_code(Error),
             ?assert(Code >= 400),
-            ?assert(Code =< 503),
-
-            case DeprecatedError of
-                undefined ->
-                    ok;
-                _ ->
-                    ?assertEqual(deprecated_errors:to_http_code(DeprecatedError), Code)
-            end
+            ?assert(Code =< 507)
         end}
     end, testcases()).
+
+
+http_code_and_errno_test_() ->
+    lists:map(fun({Error, ExpCode, ExpErrno}) ->
+        {str_utils:to_binary(Error), fun() ->
+            ?assertEqual(ExpCode, errors:to_http_code(Error)),
+            ?assertEqual({true, ExpErrno}, errors:to_errno(Error))
+        end}
+    end, [
+        % general
+        {?ERR_UNRECOGNIZED_ERROR(#{<<"id">> => <<"someErrorThatWasNotSpecifiedInThisSoftwareVersion">>}), ?HTTP_500_INTERNAL_SERVER_ERROR, ?EIO},
+        {?ERR_LIMIT_REACHED(1000, <<"number of requests">>), ?HTTP_409_CONFLICT, ?ENOSPC},
+        {?ERR_NOT_IMPLEMENTED, ?HTTP_501_NOT_IMPLEMENTED, ?ENOTSUP},
+        {?ERROR_NOT_SUPPORTED, ?HTTP_501_NOT_IMPLEMENTED, ?ENOTSUP},
+        {?ERR_UNREGISTERED_ONEPROVIDER, ?HTTP_409_CONFLICT, ?EPERM},
+
+        % op_worker
+        {?ERR_ATM_INVALID_STATUS_TRANSITION(active, scheduled), ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_ATM_JOB_BATCH_WITHDRAWN(<<"happy">>), ?HTTP_409_CONFLICT, ?EAGAIN},
+        {?ERR_ATM_LANE_EMPTY(<<"id">>), ?HTTP_501_NOT_IMPLEMENTED, ?ENOTSUP},
+        {?ERR_ATM_LANE_EXECUTION_RERUN_FAILED, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_ATM_LANE_EXECUTION_RETRY_FAILED, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_ATM_OPENFAAS_FUNCTION_REGISTRATION_FAILED, ?HTTP_503_SERVICE_UNAVAILABLE, ?EAGAIN},
+        {?ERR_ATM_OPENFAAS_NOT_CONFIGURED, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_ATM_OPENFAAS_QUERY_FAILED(undefined), ?HTTP_503_SERVICE_UNAVAILABLE, ?EAGAIN},
+        {?ERR_ATM_OPENFAAS_UNREACHABLE, ?HTTP_503_SERVICE_UNAVAILABLE, ?EAGAIN},
+        {?ERR_ATM_PARALLEL_BOX_EMPTY(<<"id">>), ?HTTP_501_NOT_IMPLEMENTED, ?ENOTSUP},
+        {?ERR_ATM_STORE_CONTENT_NOT_SET(<<"id">>), ?HTTP_404_NOT_FOUND, ?ENOENT},
+        {?ERR_ATM_STORE_FROZEN(<<"id">>), ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_ATM_STORE_NOT_FOUND(<<"id">>), ?HTTP_404_NOT_FOUND, ?ENOENT},
+        {?ERR_ATM_WORKFLOW_EMPTY, ?HTTP_501_NOT_IMPLEMENTED, ?ENOTSUP},
+        {?ERR_ATM_WORKFLOW_EXECUTION_ENDED, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_ATM_WORKFLOW_EXECUTION_NOT_ENDED, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_ATM_WORKFLOW_EXECUTION_NOT_RESUMABLE, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_ATM_WORKFLOW_EXECUTION_NOT_STOPPED, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_ATM_WORKFLOW_EXECUTION_STOPPED, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_ATM_WORKFLOW_EXECUTION_STOPPING, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_AUTO_CLEANING_DISABLED, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_FILE_POPULARITY_DISABLED, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_DIR_STATS_DISABLED_FOR_SPACE, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_DIR_STATS_NOT_READY, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_FORBIDDEN_FOR_CURRENT_ARCHIVE_STATE(ongoing, [preserved, cancelled]), ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_NESTED_ARCHIVE_DELETION_FORBIDDEN(<<"archiveId">>), ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_RECALL_TARGET_CONFLICT, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_TRANSFER_ALREADY_ENDED, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_TRANSFER_NOT_ENDED, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_NOT_SUPPORTED_FOR_SYMLINKS, ?HTTP_501_NOT_IMPLEMENTED, ?ENOTSUP},
+        {?ERR_STAT_OPERATION_NOT_SUPPORTED(<<"storageId">>), ?HTTP_501_NOT_IMPLEMENTED, ?ENOTSUP},
+        {?ERR_AUTO_STORAGE_IMPORT_NOT_SUPPORTED(<<"storageId">>, [<<"posix">>, <<"glusterfs">>, <<"nulldevice">>, <<"s3">>], [<<"s3">>]), ?HTTP_501_NOT_IMPLEMENTED, ?ENOTSUP},
+        {?ERR_REQUIRES_AUTO_STORAGE_IMPORT_MODE, ?HTTP_501_NOT_IMPLEMENTED, ?ENOTSUP},
+        {?ERR_REQUIRES_IMPORTED_STORAGE(<<"storageId">>), ?HTTP_501_NOT_IMPLEMENTED, ?ENOTSUP},
+        {?ERR_REQUIRES_NON_IMPORTED_STORAGE(<<"storageId">>), ?HTTP_501_NOT_IMPLEMENTED, ?ENOTSUP},
+        {?ERR_REQUIRES_POSIX_COMPATIBLE_STORAGE(<<"storageId">>, [<<"posix">>, <<"glusterfs">>, <<"nulldevice">>]), ?HTTP_501_NOT_IMPLEMENTED, ?ENOTSUP},
+        {?ERR_REQUIRES_READONLY_STORAGE(<<"storageType">>), ?HTTP_501_NOT_IMPLEMENTED, ?ENOTSUP},
+        {?ERR_STORAGE_IMPORT_NOT_SUPPORTED(<<"storageId">>, [<<"swift">>, <<"s3">>, <<"cephrados">>]), ?HTTP_501_NOT_IMPLEMENTED, ?ENOTSUP},
+        {?ERR_SPACE_NOT_SUPPORTED_BY(<<"spaceId">>, <<"providerId">>), ?HTTP_404_NOT_FOUND, ?ENOENT},
+        {?ERR_NOT_A_LOCAL_STORAGE_SUPPORTING_SPACE(<<"providerId">>, <<"storageId">>, <<"spaceId">>), ?HTTP_404_NOT_FOUND, ?ENOENT},
+        {?ERR_VIEW_NOT_EXISTS_ON(<<"providerId">>), ?HTTP_404_NOT_FOUND, ?ENOENT},
+        {?ERR_QUOTA_EXCEEDED, ?HTTP_507_INSUFFICIENT_STORAGE, ?ENOSPC},
+        {?ERR_STORAGE_IN_USE, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_STORAGE_TEST_FAILED(access), ?HTTP_400_BAD_REQUEST, ?EINVAL},
+
+        % onepanel
+        {?ERR_LETS_ENCRYPT_RESPONSE(undefined, <<"Bad Let's Encrypt response">>), ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_NO_CONNECTION_TO_NEW_NODE(<<"onepanel@example.com">>), ?HTTP_503_SERVICE_UNAVAILABLE, ?EAGAIN},
+        {?ERR_NO_SERVICE_NODES(op_worker), ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_NODE_ALREADY_IN_CLUSTER(<<"onepanel@example.com">>), ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_NODE_NOT_COMPATIBLE(<<"onepanel@example.com">>, ?ONEPROVIDER), ?HTTP_409_CONFLICT, ?EPERM},
+
+        % connection
+        {?ERR_NO_CONNECTION_TO_CLUSTER_NODE(<<"panel@node">>), ?HTTP_503_SERVICE_UNAVAILABLE, ?EAGAIN},
+
+        % data_validation
+        {?ERR_GUI_PACKAGE_UNVERIFIED(<<"5f38fb2e288be67bacc9c206e40f28ee42f9bba9c521f5d6036a4217abd146ba">>), ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_ILLEGAL_SUPPORT_STAGE_TRANSITION(none, none), ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_TSC_MISSING_LAYOUT(#{<<"TS1">> => [<<"M1">>, <<"M2">>]}), ?HTTP_404_NOT_FOUND, ?ENOENT},
+        {?ERR_TSC_TOO_MANY_METRICS(10000), ?HTTP_409_CONFLICT, ?ENOSPC},
+        {?ERR_BAD_VALUE_ID_NOT_FOUND(<<"spaceId">>), ?HTTP_400_BAD_REQUEST, ?ENOENT},
+        {?ERR_BAD_VALUE_IDENTIFIER_OCCUPIED(<<"spaceId">>), ?HTTP_409_CONFLICT, ?EEXIST},
+        {?ERR_BAD_VALUE_TSC_CONFLICTING_METRIC_CONFIG(
+            <<"TS1">>, <<"M1">>,
+            #metric_config{resolution = 60, retention = 5, aggregator = max},
+            #metric_config{resolution = 3600, retention = 24, aggregator = sum}
+        ), ?HTTP_409_CONFLICT, ?EEXIST},
+
+        % auth
+        {?ERR_BAD_BASIC_CREDENTIALS, ?HTTP_401_UNAUTHORIZED, ?EACCES},
+        {?ERR_BAD_IDP_ACCESS_TOKEN(keycloak), ?HTTP_401_UNAUTHORIZED, ?EACCES},
+        {?ERR_TOKEN_SERVICE_FORBIDDEN(?SERVICE(?OP_PANEL, <<"kjasif2387rg7adc09jf8a0sdfg97a">>)), ?HTTP_403_FORBIDDEN, ?EACCES},
+        {?ERR_USER_BLOCKED, ?HTTP_403_FORBIDDEN, ?EACCES},
+        {?ERR_INVITE_TOKEN_CONSUMER_INVALID(?SUB(nobody)), ?HTTP_403_FORBIDDEN, ?EACCES},
+        {?ERR_INVITE_TOKEN_SUBJECT_NOT_AUTHORIZED, ?HTTP_403_FORBIDDEN, ?EACCES},
+        {?ERR_INVITE_TOKEN_TARGET_ID_INVALID(<<"123456">>), ?HTTP_404_NOT_FOUND, ?ENOENT},
+        {?ERR_INVITE_TOKEN_USAGE_LIMIT_REACHED, ?HTTP_409_CONFLICT, ?ENOSPC},
+
+        % oz_worker (VFS-12486: they replace forbiddenWithHint, 403)
+        {?ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON(<<"spaceId">>, <<"2026-11-18T10:00:00Z">>), ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_SPACE_MEMBERSHIP_REQUEST_RECENTLY_REJECTED(<<"spaceId">>, <<"2026-12-11T10:00:00Z">>), ?HTTP_409_CONFLICT, ?EPERM},
+
+        % graph_sync
+        {?ERR_EXPECTED_HANDSHAKE_MESSAGE, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_HANDSHAKE_ALREADY_DONE, ?HTTP_409_CONFLICT, ?EPERM},
+
+        % oz_worker
+        {?ERR_ATM_LAMBDA_IN_USE([<<"a">>, <<"b">>, <<"c">>, <<"d">>]), ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_BASIC_AUTH_DISABLED, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_BASIC_AUTH_NOT_SUPPORTED, ?HTTP_501_NOT_IMPLEMENTED, ?ENOTSUP},
+        {?ERR_CANNOT_DELETE_NON_EMPTY_HANDLE_SERVICE, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_CANNOT_REMOVE_LAST_OWNER(od_space, <<"space1">>), ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_PROTECTED_GROUP, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_RELATION_DOES_NOT_EXIST(od_user, <<"user1">>, od_space, <<"space1">>), ?HTTP_404_NOT_FOUND, ?ENOENT},
+        {?ERR_SPACE_MARKETPLACE_DISABLED, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_SUBDOMAIN_DELEGATION_DISABLED, ?HTTP_409_CONFLICT, ?EPERM},
+        {?ERR_SUBDOMAIN_DELEGATION_NOT_SUPPORTED, ?HTTP_501_NOT_IMPLEMENTED, ?ENOTSUP}
+    ]).
+
+
+hint_test() ->
+    ?assert(maps:is_key(<<"hint">>, errors:to_json(?ERR_TEMPORARY_FAILURE))),
+    ?assertNot(maps:is_key(<<"hint">>, errors:to_json(?ERR_LIMIT_REACHED(1000, <<"number of requests">>)))).
+
+
+posix_http_code_test_() ->
+    lists:map(fun({Errno, ExpCode}) ->
+        {atom_to_binary(Errno), ?_assertEqual(ExpCode, errors:to_http_code(?ERR_POSIX(Errno)))}
+    end, [
+        {?ENOENT, ?HTTP_404_NOT_FOUND},
+        {?ENODATA, ?HTTP_404_NOT_FOUND},
+
+        {?EACCES, ?HTTP_403_FORBIDDEN},
+        {?EPERM, ?HTTP_403_FORBIDDEN},
+        {?EROFS, ?HTTP_403_FORBIDDEN},
+
+        {?EEXIST, ?HTTP_409_CONFLICT},
+        {?ENOTEMPTY, ?HTTP_409_CONFLICT},
+        {?EBUSY, ?HTTP_409_CONFLICT},
+        {?EINPROGRESS, ?HTTP_409_CONFLICT},
+        {?ECANCELED, ?HTTP_409_CONFLICT},
+        {?ENOTDIR, ?HTTP_409_CONFLICT},
+        {?EISDIR, ?HTTP_409_CONFLICT},
+        {?EMLINK, ?HTTP_409_CONFLICT},
+        {?ELOOP, ?HTTP_409_CONFLICT},
+
+        {?ENOTSUP, ?HTTP_501_NOT_IMPLEMENTED},
+        {?EOPNOTSUPP, ?HTTP_501_NOT_IMPLEMENTED},
+        {?ENOSYS, ?HTTP_501_NOT_IMPLEMENTED},
+
+        {?ENOSPC, ?HTTP_507_INSUFFICIENT_STORAGE},
+        {?EDQUOT, ?HTTP_507_INSUFFICIENT_STORAGE},
+
+        {?EAGAIN, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?EWOULDBLOCK, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ETIMEDOUT, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ENETUNREACH, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ENETDOWN, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?EHOSTUNREACH, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ECONNREFUSED, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ECONNRESET, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ENOTCONN, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?EKEYEXPIRED, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?EHOSTDOWN, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ENONET, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ESHUTDOWN, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ECOMM, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ENOMEM, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?EMFILE, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ENFILE, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ENOBUFS, ?HTTP_503_SERVICE_UNAVAILABLE},
+        {?ENXIO, ?HTTP_503_SERVICE_UNAVAILABLE},
+
+        {?EIO, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?EREMOTEIO, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?EUCLEAN, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?EHWPOISON, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?ESTALE, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?ENOKEY, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?EKEYREVOKED, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?EKEYREJECTED, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?ENOMEDIUM, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?EMEDIUMTYPE, ?HTTP_500_INTERNAL_SERVER_ERROR},
+        {?EBADF, ?HTTP_500_INTERNAL_SERVER_ERROR},
+
+        {?EINVAL, ?HTTP_400_BAD_REQUEST},
+        {?E2BIG, ?HTTP_400_BAD_REQUEST}
+    ]).
 
 
 ctx_test_() ->
@@ -192,7 +371,7 @@ ctx_test_() ->
                 <<"onedataErrorsRevision">> => od_error:onedata_errors_revision(),
                 <<"module">> => str_utils:to_binary(Module),
                 <<"line">> => Line,
-                <<"timestamp">> => CurrTime,
+                <<"timestamp">> => time:millis_to_iso8601(CurrTime),
                 <<"service">> => onedata:service_shortname(Service),
                 <<"serviceId">> => ServiceId,
                 <<"serviceDomain">> => ServiceDomain,
@@ -211,6 +390,88 @@ ctx_test_() ->
     }.
 
 
+ctx_time_from_an_older_service_test() ->
+    % a service older than 26.0 sends the time as milliseconds
+    ?assertMatch(#od_error_ctx{timestamp = 1794407955886},
+        od_error:ctx_from_json(#{<<"timestamp">> => 1794407955886})).
+
+
+ctx_time_stored_by_an_older_service_test() ->
+    % a service older than 26.0 keeps a newer peer's text in the record, and may have stored it
+    Ctx = #od_error_ctx{timestamp = <<"2026-11-11T14:39:15.886Z">>},
+    ?assertMatch(#{<<"timestamp">> := <<"2026-11-11T14:39:15.886Z">>}, od_error:ctx_to_json(Ctx)).
+
+
+unknown_ctx_values_keep_the_error_recognized_test() ->
+    % a time or a service that the receiver can't read is left out
+    ?assertMatch(#od_error_ctx{timestamp = undefined, service = undefined},
+        od_error:ctx_from_json(#{<<"timestamp">> => <<"yesterday">>, <<"service">> => <<"xyz">>})),
+    ?assertMatch(?ERR(od_error_token_invalid),
+        errors:from_json(#{<<"id">> => <<"tokenInvalid">>, <<"ctx">> => #{<<"service">> => <<"xyz">>}})).
+
+
+value_outside_a_closed_set_test() ->
+    % the encoding refuses it, so that a test of the service that raises it fails
+    ?assertError({not_a_posix_code, not_found}, errors:to_json(?ERR_POSIX(not_found))),
+    ?assertError({case_clause, oneclient},
+        errors:to_json(?ERR_NODE_NOT_COMPATIBLE(<<"node.example.com">>, oneclient))),
+    % the decoding reads it as an error that only a newer service knows
+    ?assertMatch(?ERR_UNRECOGNIZED_ERROR(_), errors:from_json(
+        #{<<"id">> => <<"posix">>, <<"details">> => #{<<"errno">> => <<"ok">>}}
+    )),
+    ?assertMatch(?ERR_UNRECOGNIZED_ERROR(_), errors:from_json(
+        #{<<"id">> => <<"storageTestFailed">>, <<"details">> => #{<<"operation">> => <<"chmod">>}}
+    )).
+
+
+relation_does_not_exist_goes_with_gri_types_test() ->
+    Json = errors:to_json(?ERR_RELATION_DOES_NOT_EXIST(od_user, <<"user1">>, od_space, <<"space1">>)),
+    ?assertMatch(#{<<"details">> := #{<<"childType">> := <<"user">>, <<"parentType">> := <<"space">>}}, Json),
+    % deprecated_errors, the error module of 21.02, stands in for a 25.x service, whose
+    % generated module reads this error alike: it takes the GRI type for the atom of the same
+    % name, not for the record's, and can't pass the error on, since its encoder throws badGRI
+    OlderServiceError = deprecated_errors:from_json(Json),
+    ?assertEqual(
+        ?DEPRECATED_ERROR_RELATION_DOES_NOT_EXIST(user, <<"user1">>, space, <<"space1">>),
+        OlderServiceError
+    ),
+    ?assertThrow(?ERR_BAD_GRI, deprecated_errors:to_json(OlderServiceError)).
+
+
+cannot_remove_last_owner_goes_with_a_gri_type_test() ->
+    Json = errors:to_json(?ERR_CANNOT_REMOVE_LAST_OWNER(od_space, <<"space1">>)),
+    % deprecated_errors stands in for a 25.x service, whose generated module reads this error
+    % alike and passes the type on as the text of the same name
+    OlderServiceError = deprecated_errors:from_json(Json),
+    ?assertEqual(?DEPRECATED_ERROR_CANNOT_REMOVE_LAST_OWNER(space, <<"space1">>), OlderServiceError),
+    ?assertMatch(#{<<"details">> := #{<<"entityType">> := <<"space">>}},
+        json_utils:decode(json_utils:encode(deprecated_errors:to_json(OlderServiceError)))).
+
+
+record_type_from_an_older_service_is_unrecognized_test() ->
+    % Onezone 25.x sends the record's name as the type; a 26.0 service doesn't run with one
+    lists:foreach(fun(Json) ->
+        ?assertMatch(?ERR_UNRECOGNIZED_ERROR(_), errors:from_json(Json))
+    end, [
+        #{
+            <<"id">> => <<"relationDoesNotExist">>,
+            <<"details">> => #{
+                <<"childType">> => <<"od_user">>, <<"childId">> => <<"user1">>,
+                <<"parentType">> => <<"od_space">>, <<"parentId">> => <<"space1">>
+            },
+            <<"description">> => <<"Bad value: user:user1 is not a member of space:space1.">>
+        },
+        #{
+            <<"id">> => <<"cannotRemoveLastOwner">>,
+            <<"details">> => #{<<"entityType">> => <<"od_space">>, <<"entityId">> => <<"space1">>},
+            <<"description">> => <<
+                "Cannot remove the last owner; another owner must be assigned first. "
+                "Ownership can be granted to any direct or effective member user."
+            >>
+        }
+    ]).
+
+
 ctx_unknown_fields_test() ->
     KnownKeys = [
         <<"onedataErrorsRevision">>, <<"module">>, <<"line">>, <<"timestamp">>,
@@ -226,8 +487,10 @@ ctx_unknown_fields_test() ->
     ?assertEqual(Error, errors:from_json(ErrorJson)).
 
 
-http_code_for_nonexistent_error_test() ->
-    ?assertException(error, _, errors:to_http_code({error, gibberish})).
+http_code_and_errno_for_nonexistent_error_test() ->
+    % the code and errno of the internal server error that to_json/1 turns it into
+    ?assertEqual(?HTTP_500_INTERNAL_SERVER_ERROR, errors:to_http_code({error, gibberish})),
+    ?assertEqual({true, ?EAGAIN}, errors:to_errno({error, gibberish})).
 
 
 is_known_error_test_() ->
@@ -247,6 +510,14 @@ is_posix_code_test() ->
     ?assertNot(errors:is_posix_code(?OK)),
     ?assertNot(errors:is_posix_code(gibberish)),
     ?assertNot(errors:is_posix_code(<<"eacces">>)).
+
+
+posix_codes_test() ->
+    PosixCodes = errors:posix_codes(),
+    ?assert(lists:all(fun errors:is_posix_code/1, PosixCodes)),
+    ?assertEqual(lists:usort(PosixCodes), lists:sort(PosixCodes)),
+    ?assert(lists:member(?EKEYEXPIRED, PosixCodes)),
+    ?assert(lists:member(?EHWPOISON, PosixCodes)).
 
 
 cannot_translate_error_test() ->
@@ -302,17 +573,6 @@ testcases() -> [
     #testcase{
         error = ?ERR_FORBIDDEN,
         deprecated_error = ?DEPRECATED_ERROR_FORBIDDEN
-    },
-    % NOTE: there is ?DEPRECATED_ERROR_FORBIDDEN(Hint) that is replaced by this
-    % one but those two are not compatible (they have different ids).
-    #testcase{
-        error = ?ERR_FORBIDDEN_WITH_HINT(<<"hint">>)
-    },
-    #testcase{
-        error = ?ERR_FORBIDDEN_WITH_HINT(<<"Sausage not for the dog">>)
-    },
-    #testcase{
-        error = ?ERR_FORBIDDEN_WITH_HINT(<<"Honey not for the piglets.">>)
     },
     #testcase{
         error = ?ERR_UNAUTHORIZED(?ERR_NOT_AN_ACCESS_TOKEN(?IDENTITY_TOKEN)),
@@ -634,6 +894,9 @@ testcases() -> [
         deprecated_error = ?DEPRECATED_ERROR_BAD_VALUE_OCTAL(<<"mode">>)
     },
     #testcase{
+        error = ?ERR_BAD_VALUE_OCTAL_NOT_IN_RANGE(<<"posixPermissions">>, <<"0">>, <<"1777">>)
+    },
+    #testcase{
         error = ?ERR_BAD_VALUE_PASSWORD,
         deprecated_error = ?DEPRECATED_ERROR_BAD_VALUE_PASSWORD
     },
@@ -674,7 +937,7 @@ testcases() -> [
         deprecated_error = ?DEPRECATED_ERROR_BAD_VALUE_TOKEN(<<"supportToken">>, ?DEPRECATED_ERROR_TOKEN_CAVEAT_UNVERIFIED(#cv_scope{scope = identity_token}))
     },
     #testcase{
-        error = ?ERR_BAD_VALUE_TOKEN_TYPE(<<"type">>),
+        error = ?ERR_BAD_VALUE_TOKEN_KIND(<<"type">>),
         deprecated_error = ?DEPRECATED_ERROR_BAD_VALUE_TOKEN_TYPE(<<"type">>)
     },
     #testcase{
@@ -728,12 +991,6 @@ testcases() -> [
     #testcase{
         error = ?ERR_FILE_ACCESS(<<"/etc/cert/web_key.pem">>, ?EROFS),
         deprecated_error = ?DEPRECATED_ERROR_FILE_ACCESS(<<"/etc/cert/web_key.pem">>, ?EROFS)
-    },
-    #testcase{
-        error = ?ERR_FILE_ACCESS(['./', ["name"]], ?EROFS),
-        error_after_encoding_decoding = ?ERR_FILE_ACCESS(<<"./name">>, ?EROFS),
-        deprecated_error = ?DEPRECATED_ERROR_FILE_ACCESS(['./', ["name"]], ?EROFS),
-        deprecated_error_after_encoding_decoding = ?DEPRECATED_ERROR_FILE_ACCESS(<<"./name">>, ?EROFS)
     },
     % NOTE: There is also no argument ?DEPRECATED_ERROR_INTERNAL_SERVER_ERROR but
     % as it has no 'details' it is incompatible with new error
@@ -1057,10 +1314,6 @@ testcases() -> [
         deprecated_error = ?DEPRECATED_ERROR_ATM_TASK_EXECUTION_INITIATION_FAILED(<<"id">>, ?DEPRECATED_ERROR_ATM_OPENFAAS_NOT_CONFIGURED)
     },
     #testcase{
-        error = ?ERR_ATM_TASK_EXECUTION_STOPPED,
-        deprecated_error = ?DEPRECATED_ERROR_ATM_TASK_EXECUTION_STOPPED
-    },
-    #testcase{
         error = ?ERR_ATM_TASK_RESULT_DISPATCH_FAILED(<<"id">>, ?ERR_USER_NOT_SUPPORTED),
         deprecated_error = ?DEPRECATED_ERROR_ATM_TASK_RESULT_DISPATCH_FAILED(<<"id">>, ?DEPRECATED_ERROR_USER_NOT_SUPPORTED)
     },
@@ -1071,10 +1324,6 @@ testcases() -> [
     #testcase{
         error = ?ERR_ATM_TASK_RESULT_MISSING(<<"result">>, [<<"key1">>, <<"key2">>]),
         deprecated_error = ?DEPRECATED_ERROR_ATM_TASK_RESULT_MISSING(<<"result">>, [<<"key1">>, <<"key2">>])
-    },
-    #testcase{
-        error = ?ERR_ATM_UNSUPPORTED_DATA_TYPE(atm_string_type, [atm_number_type]),
-        deprecated_error = ?DEPRECATED_ERROR_ATM_UNSUPPORTED_DATA_TYPE(atm_string_type, [atm_number_type])
     },
     #testcase{
         error = ?ERR_ATM_WORKFLOW_EMPTY,
@@ -1229,8 +1478,8 @@ testcases() -> [
         deprecated_error = ?DEPRECATED_ERROR_CANNOT_DELETE_NON_EMPTY_HANDLE_SERVICE
     },
     #testcase{
-        error = ?ERR_CANNOT_REMOVE_LAST_OWNER(od_space, <<"space1">>),
-        deprecated_error = ?DEPRECATED_ERROR_CANNOT_REMOVE_LAST_OWNER(od_space, <<"space1">>)
+        % the entity type goes as the GRI type; see cannot_remove_last_owner_goes_with_a_gri_type_test/0
+        error = ?ERR_CANNOT_REMOVE_LAST_OWNER(od_space, <<"space1">>)
     },
     #testcase{
         error = ?ERR_PROTECTED_GROUP,
@@ -1241,8 +1490,8 @@ testcases() -> [
         deprecated_error = ?DEPRECATED_ERROR_RELATION_ALREADY_EXISTS(od_user, <<"user1">>, od_space, <<"space1">>)
     },
     #testcase{
-        error = ?ERR_RELATION_DOES_NOT_EXIST(od_user, <<"user1">>, od_space, <<"space1">>),
-        deprecated_error = ?DEPRECATED_ERROR_RELATION_DOES_NOT_EXIST(od_user, <<"user1">>, od_space, <<"space1">>)
+        % the entity types go as GRI types; see relation_does_not_exist_goes_with_gri_types_test/0
+        error = ?ERR_RELATION_DOES_NOT_EXIST(od_user, <<"user1">>, od_space, <<"space1">>)
     },
 
     %%--------------------------------------------------------------------
@@ -1255,6 +1504,12 @@ testcases() -> [
     #testcase{
         error = ?ERR_SPACE_MARKETPLACE_DISABLED,
         deprecated_error = ?DEPRECATED_ERROR_SPACE_MARKETPLACE_DISABLED
+    },
+    #testcase{
+        error = ?ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON(<<"spaceId">>, <<"2026-11-18T10:00:00Z">>)
+    },
+    #testcase{
+        error = ?ERR_SPACE_MEMBERSHIP_REQUEST_RECENTLY_REJECTED(<<"spaceId">>, <<"2026-12-11T10:00:00Z">>)
     },
 
     %%--------------------------------------------------------------------
@@ -1273,8 +1528,8 @@ testcases() -> [
     %% posix errors
     %%--------------------------------------------------------------------
     #testcase{
-        error = ?ERR_POSIX(eacess),
-        deprecated_error = ?DEPRECATED_ERROR_POSIX(eacess)
+        error = ?ERR_POSIX(?EACCES),
+        deprecated_error = ?DEPRECATED_ERROR_POSIX(?EACCES)
     }
 ].
 

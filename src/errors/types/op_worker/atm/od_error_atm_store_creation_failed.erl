@@ -44,7 +44,7 @@ to_json(?ERR_ATM_STORE_CREATION_FAILED(ErrorCtx, AtmStoreSchemaId, SpecificError
             <<"specificError">> => SpecificErrorJson
         },
         <<"description">> => od_error:format_description(
-            "Failed to create an automation store (schema ID: \"~ts\"): ~ts",
+            "Could not create the automation store \"~ts\": ~ts",
             [AtmStoreSchemaId, SpecificErrorPrint]
         )
     }.
@@ -69,6 +69,6 @@ to_http_code(_) ->
     ?HTTP_400_BAD_REQUEST.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EINVAL}.

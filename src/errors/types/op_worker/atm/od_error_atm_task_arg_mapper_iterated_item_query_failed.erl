@@ -43,7 +43,7 @@ to_json(?ERR_ATM_TASK_ARG_MAPPER_ITERATED_ITEM_QUERY_FAILED(ErrorCtx, Value, Que
             <<"query">> => Query
         },
         <<"description">> => od_error:format_description(
-            "Failed to perform a query on the iterated item: ~ts.",
+            "Cannot resolve the query ~ts on the iterated item.",
             [QueryPrint]
         )
     }.
@@ -67,6 +67,6 @@ to_http_code(_) ->
     ?HTTP_400_BAD_REQUEST.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EINVAL}.

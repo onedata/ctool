@@ -36,7 +36,8 @@ to_json(?ERR_TEMPORARY_FAILURE(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_TEMPORARY_FAILURE_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"The server has encountered a temporary failure, please try again later.">>
+        <<"description">> => <<"The server encountered a temporary failure.">>,
+        <<"hint">> => <<"Retry the request later.">>
     }.
 
 

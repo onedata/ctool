@@ -42,9 +42,10 @@ to_json(?ERR_ATM_LAMBDA_IN_USE(ErrorCtx, AtmWorkflowSchemas)) ->
             <<"atmWorkflowSchemas">> => AtmWorkflowSchemas
         },
         <<"description">> => od_error:format_description(
-            "This lambda cannot be removed because it is used by the following workflow schemas: ~ts.",
+            "Cannot remove the lambda because the workflow schemas ~ts use it.",
             [AtmWorkflowSchemasPrint]
-        )
+        ),
+        <<"hint">> => <<"Remove the lambda from these workflow schemas first.">>
     }.
 
 
@@ -60,11 +61,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_ATM_LAMBDA_IN_USE_ID}) ->
     ?ERR_ATM_LAMBDA_IN_USE(ErrorCtx, AtmWorkflowSchemas).
 
 
--spec to_http_code(t()) -> ?HTTP_403_FORBIDDEN.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_403_FORBIDDEN.
+    ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EPERM}.

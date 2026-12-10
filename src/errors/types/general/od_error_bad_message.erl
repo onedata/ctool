@@ -39,7 +39,7 @@ to_json(?ERR_BAD_MESSAGE(ErrorCtx, Message)) ->
         <<"details">> => #{
             <<"message">> => Message
         },
-        <<"description">> => <<"Received a message that could not be understood by the server.">>
+        <<"description">> => <<"The server could not understand the received message.">>
     }.
 
 

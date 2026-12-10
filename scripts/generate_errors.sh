@@ -27,11 +27,10 @@ else
     exit 1
 fi
 
-cd $ERRORS_DIR && PYTHONPATH=. PYTHON=$PYTHON_CMD make erlang
-cd ..
+# A failure in a || list doesn't end the script under set -e, so its status reaches the check below
+make_result=0
+(cd $ERRORS_DIR && PYTHONPATH=. PYTHON=$PYTHON_CMD make erlang) || make_result=$?
 
-# Print make result
-make_result=$?
 if [ $make_result -ne 0 ]; then
     echo "Error: make erlang failed with code $make_result"
     echo "Directory contents:"

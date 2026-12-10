@@ -36,7 +36,7 @@ to_json(?ERR_SPACE_MARKETPLACE_DISABLED(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_SPACE_MARKETPLACE_DISABLED_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Space marketplace is disabled in this Onezone service.">>
+        <<"description">> => <<"The space marketplace is disabled in this Onezone service.">>
     }.
 
 
@@ -47,11 +47,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_SPACE_MARKETPLACE_DISABLED_ID}) ->
     ?ERR_SPACE_MARKETPLACE_DISABLED(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EPERM}.

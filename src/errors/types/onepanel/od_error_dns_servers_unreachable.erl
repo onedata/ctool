@@ -33,11 +33,11 @@
 
 -spec to_json(t()) -> json_utils:json_map().
 to_json(?ERR_DNS_SERVERS_UNREACHABLE(ErrorCtx, Servers)) ->
-    ServersJson = lists:map(fun
-        (default) ->
-            <<"system defaults">>;
-        (Ip) ->
-            element(2, {ok, _} = ip_utils:to_binary(Ip))
+    ServersJson = lists:map(fun(Element) ->
+        case Element of
+            default -> <<"system defaults">>;
+            _ -> element(2, {ok, _} = ip_utils:to_binary(Element))
+        end
     end, Servers),
     ServersPrint = od_error:format_csv(ServersJson),
 
@@ -48,9 +48,10 @@ to_json(?ERR_DNS_SERVERS_UNREACHABLE(ErrorCtx, Servers)) ->
             <<"servers">> => ServersJson
         },
         <<"description">> => od_error:format_description(
-            "Error fetching DNS records. Used servers: ~ts.",
+            "Could not query any of the DNS servers ~ts.",
             [ServersPrint]
-        )
+        ),
+        <<"hint">> => <<"Retry the request later.">>
     }.
 
 
@@ -62,11 +63,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_DNS_SERVERS_UNREACHABLE_ID}) ->
     DetailsJson = maps:get(<<"details">>, OdErrorJson),
 
     ServersJson = maps:get(<<"servers">>, DetailsJson),
-    Servers = lists:map(fun
-        (<<"system defaults">>) ->
-            default;
-        (Ip) ->
-            element(2, {ok, _} = ip_utils:to_ip4_address(Ip))
+    Servers = lists:map(fun(Element) ->
+        case Element of
+            <<"system defaults">> -> default;
+            _ -> element(2, {ok, _} = ip_utils:to_ip4_address(Element))
+        end
     end, ServersJson),
 
     ?ERR_DNS_SERVERS_UNREACHABLE(ErrorCtx, Servers).
@@ -77,6 +78,6 @@ to_http_code(_) ->
     ?HTTP_503_SERVICE_UNAVAILABLE.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EAGAIN}.

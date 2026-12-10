@@ -42,9 +42,10 @@ to_json(?ERR_INTERNAL_SERVER_ERROR(ErrorCtx, Reference)) ->
             <<"reference">> => ReferenceJson
         },
         <<"description">> => od_error:format_description(
-            "The server has encountered an error while processing this request. If the problem persists, please contact the site's administrators, citing the following reference: \"~ts\".",
+            "The server encountered an unexpected error while processing the request (reference \"~ts\").",
             [ReferenceJson]
-        )
+        ),
+        <<"hint">> => <<"If the problem persists, contact the site's administrators and cite the reference.">>
     }.
 
 

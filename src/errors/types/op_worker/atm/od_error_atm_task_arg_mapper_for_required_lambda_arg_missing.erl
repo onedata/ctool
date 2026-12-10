@@ -40,7 +40,7 @@ to_json(?ERR_ATM_TASK_ARG_MAPPER_FOR_REQUIRED_LAMBDA_ARG_MISSING(ErrorCtx, Argum
             <<"argument">> => Argument
         },
         <<"description">> => od_error:format_description(
-            "Missing argument mapper for required lambda argument: ~ts.",
+            "The task does not map the required lambda argument \"~ts\".",
             [Argument]
         )
     }.
@@ -63,6 +63,6 @@ to_http_code(_) ->
     ?HTTP_400_BAD_REQUEST.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EINVAL}.

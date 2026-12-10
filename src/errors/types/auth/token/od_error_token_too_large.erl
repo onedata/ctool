@@ -40,7 +40,7 @@ to_json(?ERR_TOKEN_TOO_LARGE(ErrorCtx, Limit)) ->
             <<"limit">> => Limit
         },
         <<"description">> => od_error:format_description(
-            "Provided token exceeds the allowed size of ~B characters.",
+            "The token exceeds the size limit of ~B characters.",
             [Limit]
         )
     }.

@@ -41,7 +41,7 @@ to_json(?ERR_VIEW_QUERY_FAILED(ErrorCtx, Category, Description)) ->
             <<"description">> => Description
         },
         <<"description">> => od_error:format_description(
-            "Query on view failed. Error category: ~ts. Description: ~ts.",
+            "The database view query failed (category \"~ts\"): ~ts.",
             [Category, Description]
         )
     }.
@@ -65,6 +65,6 @@ to_http_code(_) ->
     ?HTTP_400_BAD_REQUEST.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EINVAL}.

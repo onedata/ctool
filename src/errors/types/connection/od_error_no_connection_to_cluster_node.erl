@@ -40,9 +40,10 @@ to_json(?ERR_NO_CONNECTION_TO_CLUSTER_NODE(ErrorCtx, NodeName)) ->
             <<"nodeName">> => NodeName
         },
         <<"description">> => od_error:format_description(
-            "Operation failed because the service could not connect to the cluster node \"~ts\".",
+            "Could not connect to the cluster node \"~ts\".",
             [NodeName]
-        )
+        ),
+        <<"hint">> => <<"Retry the request later.">>
     }.
 
 
@@ -65,4 +66,4 @@ to_http_code(_) ->
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    {true, ?ENETUNREACH}.
+    {true, ?EAGAIN}.

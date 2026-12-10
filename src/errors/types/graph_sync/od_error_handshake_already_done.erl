@@ -36,7 +36,7 @@ to_json(?ERR_HANDSHAKE_ALREADY_DONE(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_HANDSHAKE_ALREADY_DONE_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"GraphSync error: handshake has already been performed.">>
+        <<"description">> => <<"The Graph Sync handshake has already been performed.">>
     }.
 
 
@@ -47,11 +47,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_HANDSHAKE_ALREADY_DONE_ID}) ->
     ?ERR_HANDSHAKE_ALREADY_DONE(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    {true, ?EPROTO}.
+    {true, ?EPERM}.

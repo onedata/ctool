@@ -43,7 +43,7 @@ to_json(?ERR_STORAGE_IMPORT_NOT_SUPPORTED(ErrorCtx, StorageId, ObjectStorages)) 
             <<"objectStorages">> => ObjectStorages
         },
         <<"description">> => od_error:format_description(
-            "Cannot configure storage import for the storage backend \"~ts\".  This operation requires a storage backend with canonical path type and  for object storage (any of: ~ts), it requires the block size set to 0.",
+            "Cannot configure storage import for the storage backend \"~ts\": it requires the canonical path type, and for an object storage (~ts) a block size of 0.",
             [StorageId, ObjectStoragesPrint]
         )
     }.
@@ -62,9 +62,9 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_STORAGE_IMPORT_NOT_SUPPORTED_ID}) ->
     ?ERR_STORAGE_IMPORT_NOT_SUPPORTED(ErrorCtx, StorageId, ObjectStorages).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_501_NOT_IMPLEMENTED.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_501_NOT_IMPLEMENTED.
 
 
 -spec to_errno(t()) -> {true, od_error:errno()}.

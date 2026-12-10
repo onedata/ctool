@@ -36,7 +36,7 @@ to_json(?ERR_TOKEN_INVALID(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_TOKEN_INVALID_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Provided token was correctly decoded, but it is not (or no longer) valid.">>
+        <<"description">> => <<"The token is not valid.">>
     }.
 
 

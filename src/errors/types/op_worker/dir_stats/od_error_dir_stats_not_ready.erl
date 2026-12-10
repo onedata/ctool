@@ -36,7 +36,8 @@ to_json(?ERR_DIR_STATS_NOT_READY(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_DIR_STATS_NOT_READY_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"Requested directory statistics are not ready yet; calculation is in progress.">>
+        <<"description">> => <<"Requested directory statistics are not ready yet; calculation is in progress.">>,
+        <<"hint">> => <<"Retry the request after the calculation finishes.">>
     }.
 
 
@@ -47,11 +48,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_DIR_STATS_NOT_READY_ID}) ->
     ?ERR_DIR_STATS_NOT_READY(ErrorCtx).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EPERM}.

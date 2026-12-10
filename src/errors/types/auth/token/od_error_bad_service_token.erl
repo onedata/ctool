@@ -43,7 +43,7 @@ to_json(?ERR_BAD_SERVICE_TOKEN(ErrorCtx, TokenError)) ->
             <<"tokenError">> => TokenErrorJson
         },
         <<"description">> => od_error:format_description(
-            "Provided service token is not valid: ~ts",
+            "The service token is not valid: ~ts",
             [TokenErrorPrint]
         )
     }.

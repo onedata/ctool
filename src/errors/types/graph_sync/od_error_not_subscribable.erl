@@ -36,7 +36,7 @@ to_json(?ERR_NOT_SUBSCRIBABLE(ErrorCtx)) ->
     #{
         <<"id">> => ?ERR_NOT_SUBSCRIBABLE_ID,
         <<"ctx">> => od_error:ctx_to_json(ErrorCtx),
-        <<"description">> => <<"GraphSync error: requested resource is not subscribable.">>
+        <<"description">> => <<"The requested resource does not support subscriptions.">>
     }.
 
 

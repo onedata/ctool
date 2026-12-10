@@ -44,7 +44,7 @@ to_json(?ERR_ATM_LAMBDA_CONFIG_BAD_VALUE(ErrorCtx, ParameterName, SpecificError)
             <<"specificError">> => SpecificErrorJson
         },
         <<"description">> => od_error:format_description(
-            "Bad value provided for parameter \"~ts\" of lambda config: ~ts",
+            "The lambda config parameter \"~ts\" has an invalid value: ~ts",
             [ParameterName, SpecificErrorPrint]
         )
     }.
@@ -69,6 +69,6 @@ to_http_code(_) ->
     ?HTTP_400_BAD_REQUEST.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EINVAL}.

@@ -43,7 +43,7 @@ to_json(?ERR_LETS_ENCRYPT_RESPONSE(ErrorCtx, ProblemDocument, ErrorMessage)) ->
             <<"errorMessage">> => ErrorMessage
         },
         <<"description">> => od_error:format_description(
-            "Bad Let's Encrypt response: ~ts. See the details for more information.",
+            "The Let's Encrypt server returned an error: ~ts.",
             [ErrorMessage]
         )
     }.
@@ -62,11 +62,11 @@ from_json(OdErrorJson = #{<<"id">> := ?ERR_LETS_ENCRYPT_RESPONSE_ID}) ->
     ?ERR_LETS_ENCRYPT_RESPONSE(ErrorCtx, ProblemDocument, ErrorMessage).
 
 
--spec to_http_code(t()) -> ?HTTP_400_BAD_REQUEST.
+-spec to_http_code(t()) -> ?HTTP_409_CONFLICT.
 to_http_code(_) ->
-    ?HTTP_400_BAD_REQUEST.
+    ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EPERM}.

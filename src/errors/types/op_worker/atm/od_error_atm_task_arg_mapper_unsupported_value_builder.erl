@@ -45,7 +45,7 @@ to_json(?ERR_ATM_TASK_ARG_MAPPER_UNSUPPORTED_VALUE_BUILDER(ErrorCtx, Type, Suppo
             <<"supported">> => SupportedJson
         },
         <<"description">> => od_error:format_description(
-            "Bad automation task argument value builder: type \"~ts\" not supported - must be one of: ~ts.",
+            "The task argument value builder type \"~ts\" is not one of the supported types: ~ts.",
             [TypeJson, SupportedPrint]
         )
     }.
@@ -71,6 +71,6 @@ to_http_code(_) ->
     ?HTTP_400_BAD_REQUEST.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EINVAL}.

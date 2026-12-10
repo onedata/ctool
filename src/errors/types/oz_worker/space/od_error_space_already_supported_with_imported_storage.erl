@@ -41,7 +41,7 @@ to_json(?ERR_SPACE_ALREADY_SUPPORTED_WITH_IMPORTED_STORAGE(ErrorCtx, SpaceId, St
             <<"storageId">> => StorageId
         },
         <<"description">> => od_error:format_description(
-            "Space \"~ts\" is already supported with an imported storage backend (\"~ts\"). A space can be supported by no more than one imported storage backend.",
+            "The space \"~ts\" is already supported by the imported storage backend \"~ts\", and a space can have only one imported storage backend.",
             [SpaceId, StorageId]
         )
     }.
@@ -65,6 +65,6 @@ to_http_code(_) ->
     ?HTTP_409_CONFLICT.
 
 
--spec to_errno(t()) -> false.
+-spec to_errno(t()) -> {true, od_error:errno()}.
 to_errno(_) ->
-    false.
+    {true, ?EPERM}.
